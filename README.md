@@ -436,6 +436,31 @@ DevSuite includes helper scripts for common operations:
 .\deploy.ps1
 ```
 
+### Publish a GuicedEE release to GitHub Packages
+
+Use Python 3.11+, Maven 4, and the manifest from the prepared release. The
+publisher uploads the POMs, binaries, sources, and Javadoc to
+[GuicedEE/Packages](https://github.com/GuicedEE/Packages/packages), then verifies
+each download against the manifest. Run the same command again to resume or
+add `--verify-only` to check the registry without uploading.
+
+Configure a Maven server with ID `github` in `~/.m2/settings.xml`. Use your
+GitHub login and a classic token with `write:packages` for publishing or
+`read:packages` for verification. The settings can reference environment
+variables for both values.
+
+```powershell
+python publish-github-packages.py 2.6.0 target/release-2.6.0/production/manifest.json
+```
+
+For a new release, build and install the GuicedEE release reactor with its
+sources and Javadoc. Then run `python publish-guicedee-release.py prepare --version VERSION`
+with the release signing key available and `MAVEN_GPG_PASSPHRASE` set. Use the
+resulting `target/release-VERSION/production/manifest.json` with the publisher.
+
+Consumers can use the same Maven server ID with the repository URL
+`https://maven.pkg.github.com/guicedee/packages` and a token with `read:packages`.
+
 ### Git Submodule Management
 
 DevSuite uses git submodules extensively. To update all submodules:

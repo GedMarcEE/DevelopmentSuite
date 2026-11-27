@@ -1,4 +1,4 @@
-"""Publish the verified GuicedEE 2.6.0 artifacts in four resumable Central bundles.
+"""Prepare and publish verified GuicedEE release artifacts in four resumable bundles.
 
 Uses existing Maven install outputs; never builds, cleans, commits or tags.
 Credentials stay in memory. GPG receives its passphrase through stdin.
@@ -12,6 +12,7 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -349,7 +350,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('inventory', 'audit', 'prepare', 'run', 'upload', 'status', 'verify'))
     parser.add_argument('batch', choices=BATCHES, nargs='?')
+    parser.add_argument('--version', default=VERSION)
     args = parser.parse_args()
+    if (not re.fullmatch(r'\d+(?:[._-][A-Za-z0-9]+)*', args.version)
+            or args.version.upper().endswith('SNAPSHOT')):
+        parser.error('--version must be a Maven release version')
+    VERSION = args.version
+    OUT = ROOT / f'target/release-{VERSION}/production'
     if args.command == 'inventory':
         print(json.dumps(release_modules()))
     elif args.command in ('audit', 'prepare', 'run'):

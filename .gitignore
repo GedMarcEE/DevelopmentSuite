@@ -114,3 +114,4 @@ persistence.xml
 .local/
 .agents/
 .worktrees/
+/.idea/csv-editor.xml

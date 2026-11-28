@@ -277,7 +277,7 @@
 [submodule "AIRules"]
 	path = AIRules
 	url = https://github.com/GuicedEE/ai-rules.git
-	branch = master
+	branch = main
 [submodule "JWebMP/website"]
 	path = JWebMP/website
 	url = https://github.com/JWebMP/Website.git
@@ -457,21 +457,27 @@
 [submodule "ActivityMaster/translations"]
 	path = ActivityMaster/translations
 	url = https://github.com/Activity-Master/translations-master.git
+	branch = master
 [submodule "ActivityMaster/marketplace-master"]
 	path = ActivityMaster/marketplace-master
 	url = https://github.com/Activity-Master/marketplace-master.git
+	branch = master
 [submodule "ActivityMaster/seo"]
 	path = ActivityMaster/seo
 	url = https://github.com/Activity-Master/seo-master.git
+	branch = master
 [submodule "ActivityMaster/geography-country-flags"]
 	path = ActivityMaster/geography-country-flags
 	url = https://github.com/Activity-Master/geo-country-flags.git
+	branch = master
 [submodule "JWebMP/plugins/java-generator"]
 	path = JWebMP/plugins/java-generator
 	url = https://github.com/JWebMP/JavaGenerator.git
+	branch = master
 [submodule "JWebMP/plugins/java-generator-client"]
 	path = JWebMP/plugins/java-generator-client
 	url = https://github.com/JWebMP/JavaGeneratorClient.git
+	branch = master
 [submodule "GuicedEE/microprofile-tck"]
 	path = GuicedEE/microprofile-tck
 	url = https://github.com/GuicedEE/MicroProfile-TCK.git
@@ -493,6 +499,8 @@
 [submodule "EntityAssist_NativeImage"]
 	path = EntityAssist/native-image
 	url = https://github.com/Entity-Assist/EntityAssistNative.git
+	branch = main
 [submodule "ActivityMaster_NativeImage"]
 	path = ActivityMaster/native-image
 	url = https://github.com/Activity-Master/ActivityMasterNative.git
+	branch = main

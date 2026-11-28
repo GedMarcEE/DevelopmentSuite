@@ -2,14 +2,14 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
 
-    <groupId>com.guicedee</groupId>
+    <groupId>guiced.net</groupId>
     <artifactId>website-backend-jlink</artifactId>
     <packaging>jlink</packaging>
     <version>2.5.0</version>
 
     <dependencies>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>website-backend</artifactId>
             <version>2.5.0</version>
         </dependency>

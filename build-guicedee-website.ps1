@@ -1,6 +1,6 @@
 # build-guicedee-website.ps1
 #
-# Builds the GuicedEE FRONT website (com.guicedee:website) and optionally pushes its
+# Builds the GuicedEE FRONT website (guiced.net:website) and optionally pushes its
 # Docker image.
 #
 # The module is a JWebMP/Angular app: jwebmp angular-maven-plugin regenerates the Angular

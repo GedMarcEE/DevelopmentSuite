@@ -590,11 +590,11 @@ The plugin itself depends on:
 | `org.apache.maven:maven-plugin-api` | provided | Maven plugin API. |
 | `org.apache.maven:maven-core` | provided | Maven project model and lifecycle. |
 | `org.apache.maven.plugin-tools:maven-plugin-annotations` | provided | `@Mojo`, `@Parameter` annotations. |
-| `com.guicedee:inject` | compile | Guice dependency injection context (`IGuiceContext`). |
-| `com.guicedee:vertx` | compile | Vert.x integration (used by the compiler). |
-| `com.guicedee:web` | compile | Web infrastructure support. |
+| `guiced.net:inject` | compile | Guice dependency injection context (`IGuiceContext`). |
+| `guiced.net:vertx` | compile | Vert.x integration (used by the compiler). |
+| `guiced.net:web` | compile | Web infrastructure support. |
 
-All transitive versions are managed by the `com.guicedee:guicedee-bom` (imported in `<dependencyManagement>`).
+All transitive versions are managed by the `guiced.net:bom` (imported in `<dependencyManagement>`).
 
 ## Examples
 

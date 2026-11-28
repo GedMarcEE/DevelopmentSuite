@@ -165,7 +165,7 @@ jobs:
 
       # ── Build Active Profiles per Namespace ──────────
       # Central Publishing requires one namespace per deployment, so we split
-      # GuicedEE (com.guicedee), JWebMP (com.jwebmp), and Activity Master into separate runs.
+      # GuicedEE (guiced.net), JWebMP (com.jwebmp), and Activity Master into separate runs.
       # BOMs are also deployed separately from modules (POM-only artifacts need their own deployment).
       - name: Build profiles lists
         id: profiles

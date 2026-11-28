@@ -287,7 +287,7 @@ blocked test, missing Core adoption, or an unimplemented framework change as don
 On 4 October 2026, these commands succeeded from `C:\Java\ne1-world`:
 
 ```powershell
-mvn.cmd -f web/core/pom.xml dependency:tree '-Dincludes=com.guicedee:hazelcast,io.vertx:vertx-hazelcast,com.guicedee.modules.services:vertx-hazelcast,io.vertx:vertx-core,io.vertx:vertx-stomp,com.guicedee:websockets' '-Dverbose' '-Dstyle.color=never'
+mvn.cmd -f web/core/pom.xml dependency:tree '-Dincludes=guiced.net:hazelcast,io.vertx:vertx-hazelcast,guiced.net.services:vertx-hazelcast,io.vertx:vertx-core,io.vertx:vertx-stomp,guiced.net:websockets' '-Dverbose' '-Dstyle.color=never'
 mvn.cmd -f web/core/pom.xml '-Dtest=LobbyBridgePolicyTest,LobbyRuntimeTest' '-Dsurefire.failIfNoSpecifiedTests=false' '-Dstyle.color=never' test
 ```
 

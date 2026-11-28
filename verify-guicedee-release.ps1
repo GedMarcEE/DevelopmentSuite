@@ -42,7 +42,7 @@ $reactor = Join-Path $releaseOutput $reactorName
 $reactorXml = @"
 <project xmlns="http://maven.apache.org/POM/4.1.0">
   <modelVersion>4.1.0</modelVersion>
-  <groupId>com.guicedee.build</groupId>
+  <groupId>guiced.net.build</groupId>
   <artifactId>release-verification</artifactId>
   <version>2.6.0</version>
   <packaging>pom</packaging>
@@ -121,7 +121,14 @@ if ($Stage -eq 'Package') {
 # Maven's exit code and test reports determine failure.
 try {
     $ErrorActionPreference = 'Continue'
-    & (Join-Path $releaseRoot 'mvnw.cmd') @releaseArgs 2>&1 | Tee-Object -FilePath (Join-Path $releaseOutput "$($Stage.ToLowerInvariant()).log")
+    $maven = Join-Path $releaseRoot 'mvnw.cmd'
+    if ($Stage -ne 'Validate') {
+        $flattenPom = Join-Path $releaseRoot 'GuicedEE/services/Maven/flatten-maven-plugin/pom.xml'
+        & $maven -B -ntp -f $flattenPom install '-DskipTests' '-Dmaven.javadoc.skip=true' '-Dcentral.publishing.skip=true' '-Dmaven.deploy.skip=true' 2>&1 |
+            Tee-Object -FilePath (Join-Path $releaseOutput 'flatten-bootstrap.log')
+        if ($LASTEXITCODE -ne 0) { throw "Flatten plugin bootstrap failed; see $releaseOutput" }
+    }
+    & $maven @releaseArgs 2>&1 | Tee-Object -FilePath (Join-Path $releaseOutput "$($Stage.ToLowerInvariant()).log")
     $releaseExitCode = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = 'Stop'

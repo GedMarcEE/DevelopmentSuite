@@ -74,15 +74,15 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>inject</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>vertx</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.guicedee</groupId>
+            <groupId>guiced.net</groupId>
             <artifactId>web</artifactId>
         </dependency>
 
@@ -98,8 +98,8 @@
                 <version>${plexus.utils.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.guicedee</groupId>
-                <artifactId>guicedee-bom</artifactId>
+                <groupId>guiced.net</groupId>
+                <artifactId>bom</artifactId>
                 <version>${guicedee.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
@@ -157,7 +157,7 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>com.guicedee.maven</groupId>
+                <groupId>guiced.net.maven</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
                 <version>${flatten.plugin.version}</version>
             </plugin>

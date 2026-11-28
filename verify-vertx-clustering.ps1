@@ -63,5 +63,5 @@ $artifactProof = foreach ($artifactDirectory in $artifactDirectories) {
 }
 $artifactProof | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Ne1Root 'web\core\target\clustering-artifacts.json') -Encoding UTF8
 Invoke-ClusterMaven "$Ne1Root\web\core" 'effective-dependencies' @('dependency:tree',
-    '-Dincludes=com.guicedee:hazelcast,com.guicedee:vertx,com.guicedee:web,com.guicedee:metrics,com.guicedee:websockets,com.guicedee:inject,com.guicedee.modules.services:hazelcast-all,com.guicedee.modules.services:vertx-hazelcast,io.vertx:vertx-hazelcast,io.vertx:vertx-stomp,com.jwebmp.plugins:angular,com.jwebmp.plugins:typescript-client', '-Dverbose')
+    '-Dincludes=guiced.net:hazelcast,guiced.net:vertx,guiced.net:web,guiced.net:metrics,guiced.net:websockets,guiced.net:inject,guiced.net.services:hazelcast-all,guiced.net.services:vertx-hazelcast,io.vertx:vertx-hazelcast,io.vertx:vertx-stomp,com.jwebmp.plugins:angular,com.jwebmp.plugins:typescript-client', '-Dverbose')
 Write-Output "Clustering verification passed. Logs: $verificationLogs"

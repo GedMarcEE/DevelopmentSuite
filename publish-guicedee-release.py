@@ -167,7 +167,7 @@ def prepare():
         assert version == VERSION
         packaging = pom.findtext('m:packaging', default='jar', namespaces=NS)
         batch = ('versioner' if aid == 'versioner' else 'boms' if packaging == 'pom'
-                 else 'services' if row['groupId'].startswith('com.guicedee.modules.services') or '/services/' in module.as_posix() else 'modules')
+                 else 'services' if row['groupId'] == 'guiced.net.services' or '/services/' in module.as_posix() else 'modules')
         relative = Path(row['groupId'].replace('.', '/')) / aid / version
         stem = aid + '-' + version
         # Maven's installed POM is the consumer/flattened POM for shaded artifacts.

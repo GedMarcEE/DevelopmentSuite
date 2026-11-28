@@ -18,15 +18,15 @@
 # the whole class of defect.
 #
 # Usage:
-#   .\audit-module-descriptors.ps1                  # audit 2.2.0 in the local repo
-#   .\audit-module-descriptors.ps1 -Version 2.2.1
-#   .\audit-module-descriptors.ps1 -GroupPath com/guicedee/modules/services
+#   .\audit-module-descriptors.ps1                  # audit 2.6.0 in the local repo
+#   .\audit-module-descriptors.ps1 -Version 2.6.0
+#   .\audit-module-descriptors.ps1 -GroupPath guiced/net/services
 
 param(
-    [string] $Version   = '2.2.0',
+    [string] $Version   = '2.6.0',
     [string] $Repo      = "$env:USERPROFILE\.m2\repository",
-    [string[]] $GroupPath = @('com/guicedee', 'com/guicedee/modules/services',
-                              'com/guicedee/modules/representations'),
+    [string[]] $GroupPath = @('guiced/net', 'guiced/net/services',
+                              'guiced/net/representations'),
     [string] $OutFile   = "$PSScriptRoot\_module_audit.txt"
 )
 

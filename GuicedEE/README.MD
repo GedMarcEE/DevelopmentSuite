@@ -1,7 +1,7 @@
 # GuicedEE
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Maven Central](https://img.shields.io/maven-central/v/com.guicedee/guice-injection)](https://central.sonatype.com/artifact/com.guicedee/guice-injection)
+[![Maven Central](https://img.shields.io/maven-central/v/guiced.net/inject)](https://central.sonatype.com/artifact/guiced.net/inject)
 
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-green)
 ![Guice 7](https://img.shields.io/badge/Guice-7%2B-green)
@@ -39,9 +39,9 @@ GuicedEE wires together [Google Guice](https://github.com/google/guice), [Vert.x
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>com.guicedee</groupId>
-            <artifactId>guicedee-bom</artifactId>
-            <version>2.4.0</version>
+            <groupId>guiced.net</groupId>
+            <artifactId>bom</artifactId>
+            <version>2.6.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -54,15 +54,15 @@ GuicedEE wires together [Google Guice](https://github.com/google/guice), [Vert.x
 ```xml
 <dependencies>
     <dependency>
-        <groupId>com.guicedee</groupId>
+        <groupId>guiced.net</groupId>
         <artifactId>inject</artifactId>
     </dependency>
     <dependency>
-        <groupId>com.guicedee</groupId>
+        <groupId>guiced.net</groupId>
         <artifactId>web</artifactId>
     </dependency>
     <dependency>
-        <groupId>com.guicedee</groupId>
+        <groupId>guiced.net</groupId>
         <artifactId>rest</artifactId>
     </dependency>
 </dependencies>
@@ -140,43 +140,43 @@ module my.app {
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**Client**](client/) | `com.guicedee:client` | Client SPI — lifecycle hooks, scoping primitives, and contracts that all modules program against |
-| [**Inject**](inject/) | `com.guicedee:inject` | Runtime engine — classpath scanning via ClassGraph, Guice injector creation, startup/shutdown lifecycle |
-| [**Config**](config/) | `com.guicedee.microprofile:config` | MicroProfile Config via SmallRye — `@ConfigProperty` injection from env vars, system props, and properties files |
+| [**Client**](client/) | `guiced.net:client` | Client SPI — lifecycle hooks, scoping primitives, and contracts that all modules program against |
+| [**Inject**](inject/) | `guiced.net:inject` | Runtime engine — classpath scanning via ClassGraph, Guice injector creation, startup/shutdown lifecycle |
+| [**Config**](config/) | `guiced.net:config` | MicroProfile Config via SmallRye — `@ConfigProperty` injection from env vars, system props, and properties files |
 
 ### Reactive Core
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**Vert.x**](vertx/) | `com.guicedee:vertx` | Guice-first Vert.x 5 integration — annotation-driven event bus consumers/publishers, verticle management, codecs |
-| [**Web**](web/) | `com.guicedee:web` | HTTP/HTTPS server bootstrap — auto-start Vert.x Web with Router, BodyHandler, TLS, and SPI extension points |
+| [**Vert.x**](vertx/) | `guiced.net:vertx` | Guice-first Vert.x 5 integration — annotation-driven event bus consumers/publishers, verticle management, codecs |
+| [**Web**](web/) | `guiced.net:web` | HTTP/HTTPS server bootstrap — auto-start Vert.x Web with Router, BodyHandler, TLS, and SPI extension points |
 
 ### Application Layer
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**REST**](rest/) | `com.guicedee:rest` | Jakarta REST (JAX-RS) adapter — `@Path`/`@GET`/`@POST` routes auto-registered on Vert.x Router via ClassGraph |
-| [**REST Client**](rest-client/) | `com.guicedee:rest-client` | Annotation-driven REST client — `@Endpoint` + `@Named` fields, typed `RestClient<Send, Receive>`, reactive `Uni` responses |
-| [**WebSockets**](websockets/) | `com.guicedee:websockets` | RFC 6455 WebSocket support — call-scoped connections, action-based message routing, group broadcasting |
-| [**Persistence**](persistence/) | `com.guicedee:persistence` | Reactive JPA — Hibernate Reactive 7, `Mutiny.SessionFactory`, multi-database support, `@EntityManager` scoping |
-| [**RabbitMQ**](rabbitmq/) | `com.guicedee:rabbitmq` | Annotation-driven RabbitMQ — connections, exchanges, queues, consumers, and publishers with Vert.x RabbitMQ client |
-| [**Web Services**](webservices/) | `com.guicedee:guiced-webservices` | SOAP/JAX-WS with Apache CXF conventions — `@WebService` endpoints, WS-Security, WSDL-first or code-first |
+| [**REST**](rest/) | `guiced.net:rest` | Jakarta REST (JAX-RS) adapter — `@Path`/`@GET`/`@POST` routes auto-registered on Vert.x Router via ClassGraph |
+| [**REST Client**](rest-client/) | `guiced.net:rest-client` | Annotation-driven REST client — `@Endpoint` + `@Named` fields, typed `RestClient<Send, Receive>`, reactive `Uni` responses |
+| [**WebSockets**](websockets/) | `guiced.net:websockets` | RFC 6455 WebSocket support — call-scoped connections, action-based message routing, group broadcasting |
+| [**Persistence**](persistence/) | `guiced.net:persistence` | Reactive JPA — Hibernate Reactive 7, `Mutiny.SessionFactory`, multi-database support, `@EntityManager` scoping |
+| [**RabbitMQ**](rabbitmq/) | `guiced.net:rabbitmq` | Annotation-driven RabbitMQ — connections, exchanges, queues, consumers, and publishers with Vert.x RabbitMQ client |
+| [**Web Services**](webservices/) | `guiced.net:web-services` | SOAP/JAX-WS with Apache CXF conventions — `@WebService` endpoints, WS-Security, WSDL-first or code-first |
 
 ### Observability
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**Health**](health/) | `com.guicedee:health` | MicroProfile Health — `@Liveness`, `@Readiness`, `@Startup` checks exposed as `/health` JSON endpoints |
-| [**Metrics**](metrics/) | `com.guicedee:metrics` | Dropwizard + MicroProfile Metrics — `@Counted`, `@Timed`, Prometheus scrape endpoint, Graphite reporting |
-| [**Telemetry**](telemetry/) | `com.guicedee:guiced-telemetry` | OpenTelemetry distributed tracing — `@Trace`, `@SpanAttribute`, OTLP export, Log4j2 correlation |
-| [**OpenAPI**](openapi/) | `com.guicedee:openapi` | OpenAPI 3.1 spec generation — scans JAX-RS resources, serves `/openapi.json` and `/openapi.yaml` |
-| [**Swagger UI**](swagger-ui/) | `com.guicedee:guiced-swagger-ui` | Browsable Swagger UI — auto-mounted at `/swagger/`, reads from `/openapi.json` with zero code |
+| [**Health**](health/) | `guiced.net:health` | MicroProfile Health — `@Liveness`, `@Readiness`, `@Startup` checks exposed as `/health` JSON endpoints |
+| [**Metrics**](metrics/) | `guiced.net:metrics` | Dropwizard + MicroProfile Metrics — `@Counted`, `@Timed`, Prometheus scrape endpoint, Graphite reporting |
+| [**Telemetry**](telemetry/) | `guiced.net:telemetry` | OpenTelemetry distributed tracing — `@Trace`, `@SpanAttribute`, OTLP export, Log4j2 correlation |
+| [**OpenAPI**](openapi/) | `guiced.net:openapi` | OpenAPI 3.1 spec generation — scans JAX-RS resources, serves `/openapi.json` and `/openapi.yaml` |
+| [**Swagger UI**](swagger-ui/) | `guiced.net:swagger-ui` | Browsable Swagger UI — auto-mounted at `/swagger/`, reads from `/openapi.json` with zero code |
 
 ### Hardware & IoT
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**Cerial**](cerial/) | `com.guicedee:cerial` | Serial port connectivity — `@Named` port injection, auto-reconnect, idle monitoring, health reporting |
+| [**Cerial**](cerial/) | `guiced.net:cerial` | Serial port connectivity — `@Named` port injection, auto-reconnect, idle monitoring, health reporting |
 
 ### AI & Integration
 
@@ -190,17 +190,17 @@ module my.app {
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**CDI**](cdi/) | `com.guicedee:cdi` | Jakarta CDI compatibility bridge — maps `@Inject`, `@Named`, `@ApplicationScoped` to Guice equivalents with `BeanManager` adapter. Intended for migration assistance, not as a foundation layer. |
+| [**CDI**](cdi/) | `guiced.net:cdi` | Jakarta CDI compatibility bridge — maps `@Inject`, `@Named`, `@ApplicationScoped` to Guice equivalents with `BeanManager` adapter. Intended for migration assistance, not as a foundation layer. |
 
 ### Infrastructure
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**BOM**](bom/) | `com.guicedee:guicedee-bom` | Bill of Materials — centralized version management for all GuicedEE artifacts |
-| [**Parent**](parent/) | `com.guicedee:guicedee-parent` | Parent POM — shared plugin management, Java toolchain, encoding, and build configuration |
+| [**BOM**](bom/) | `guiced.net:bom` | Bill of Materials — centralized version management for all GuicedEE artifacts |
+| [**Parent**](parent/) | `guiced.net:parent` | Parent POM — shared plugin management, Java toolchain, encoding, and build configuration |
 | [**Services**](services/) | Various | JPMS wrappers — third-party libraries repackaged with `module-info.java` (Hibernate, Guice, Jackson, Vert.x, etc.) |
-| [**Representations**](representations/) | `com.guicedee:guiced-representations` | DDD value objects and representation interfaces shared across modules |
-| [**Fault Tolerance**](fault-tolerance/) | `com.guicedee:fault-tolerance` | MicroProfile Fault Tolerance implementation (retry, circuit breaker, timeout, bulkhead, fallback) |
+| [**Representations**](representations/) | `guiced.net.representations` | DDD value objects and representation interfaces shared across modules |
+| [**Fault Tolerance**](fault-tolerance/) | `guiced.net:fault-tolerance` | MicroProfile Fault Tolerance implementation (retry, circuit breaker, timeout, bulkhead, fallback) |
 
 ### Web & Docs
 

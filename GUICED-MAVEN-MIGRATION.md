@@ -1,6 +1,6 @@
 # GuicedEE Maven migration continuity
 
-The workspace uses the approved Maven group `guiced.net`. Review the root repository and its pinned submodules together on `guiced-net-migration`. The review commits skip push-triggered GitHub Actions because some repositories publish packages or deploy websites on push.
+The workspace uses the approved Maven group `guiced.net`. The migration lands on each repository's default `main` or `master` branch, with DevelopmentSuite pinning the reviewed submodule commits on `master`. The `guiced-net-migration` branches preserve the review snapshot. The migration commits skip push-triggered GitHub Actions because some repositories publish packages or deploy websites on push.
 
 ## Coordinate rules
 
@@ -48,4 +48,4 @@ The Maven checks used an isolated repository seeded from the local dependency ca
 - The remaining old-coordinate matches are in BOM management for unbuilt artifacts, historical release and benchmark evidence, and generated snapshots such as old Waypoints IDE library descriptors and a SCRAM effective POM. Java package names, JPMS names, and GitHub Packages repository URLs continue to use their existing identifiers.
 - The scan covered all 130 initialized submodule checkouts. All 15 IntelliJ wizard tests passed, including the new Maven and Gradle authentication template test. The OAuth2/OIDC fixture packaged and passed its linked JWT and DPoP smoke test. The 127-component website reference regenerated and passed the drift check. The backend native lock still represents the exact local JARs used in verification. Its full PowerShell and Docker workflow remains unverified.
 
-The pre-existing untracked `.idea/jsonSchemas.xml` stays local. The review branch records the source and submodule changes. Maven and website publication are outside this push.
+The pre-existing untracked `.idea/jsonSchemas.xml` stays local. The default branches carry the source changes. Maven and website publication are outside this migration push.

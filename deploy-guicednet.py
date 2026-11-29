@@ -35,15 +35,25 @@ def reactor(*profiles):
         raise SystemExit("Missing Maven subproject in selected reactor")
     return ["-P" + ",".join("?" + p for p in profiles), "-pl", ",".join(projects)]
 
-STAGES = [
-    *[["-f", f"GuicedEE/bom/{name}/pom.xml"] for name in BOMS],
-    ["-f", "GuicedEE/bom/pom.xml"],
-    ["-f", "GuicedEE/parent/pom.xml"],
-    reactor("guicedee", "services", "entityassist"),
+DOWNSTREAM_STAGES = [
     ["-f", "JWebMP/bom/pom.xml"],
     ["-f", "JWebMP/parent/pom.xml"],
     reactor("jwebmp"),
     reactor("activity-master"),
+]
+
+STAGES = [
+    ["-f", "GuicedEE/services/Maven/flatten-maven-plugin/pom.xml"],
+    *[["-f", f"GuicedEE/bom/{name}/pom.xml"] for name in BOMS],
+    ["-f", "GuicedEE/bom/pom.xml"],
+    ["-f", "GuicedEE/parent/pom.xml"],
+    reactor("guicedee", "services", "entityassist"),
+    *DOWNSTREAM_STAGES,
+]
+
+GITHUB_STAGES = [
+    reactor("entityassist"),
+    *DOWNSTREAM_STAGES,
 ]
 
 MAVEN_RESUME = ROOT / "target" / "resume.properties"
@@ -81,14 +91,18 @@ def legacy_resume_stage(projects):
     raise SystemExit("Maven's saved projects do not match a deployment stage.")
 
 
-def read_checkpoint(checkpoint, allow_legacy):
+def read_checkpoint(checkpoint, stages, allow_legacy):
     projects = remaining_projects()
     if not checkpoint.exists():
         if allow_legacy and projects:
             return legacy_resume_stage(projects), projects
         raise SystemExit("No failed deployment to resume. Start with ./deploy.sh.")
     data = json.loads(checkpoint.read_text(encoding="utf-8"))
-    for index, stage in enumerate(STAGES):
+    if stages is GITHUB_STAGES:
+        old_stage = data["stage"]
+        if old_stage.startswith("GuicedEE/") or old_stage == "-P?guicedee,?services,?entityassist":
+            return 0, ()
+    for index, stage in enumerate(stages):
         if stage_name(stage) == data["stage"]:
             return index, projects if list(projects) == data["remainingProjects"] else ()
     raise SystemExit("The saved deployment stage is no longer configured.")
@@ -105,7 +119,8 @@ def save_checkpoint(checkpoint, stage, projects):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="show commands without building or connecting")
-    parser.add_argument("--github", action="store_true", help="use existing GitHub Packages distributionManagement instead")
+    parser.add_argument("--github", action="store_true",
+                        help="publish Entity Assist, JWebMP and Activity Master to their GitHub Packages repositories")
     parser.add_argument("--connection-test", action="store_true", help="check private publishing tunnel without publishing")
     parser.add_argument("-r", "--resume", action="store_true", help="resume the last failed deployment stage")
     parser.add_argument("-T", "--threads", metavar="COUNT",
@@ -131,7 +146,8 @@ def main():
         parser.error("--resume requires a deployment")
     destination = "github" if args.github else "guicednet"
     checkpoint = ROOT / "target" / f"deploy-{destination}-resume.json"
-    start, resume_projects = read_checkpoint(checkpoint, not args.github) if args.resume else (0, ())
+    stages = GITHUB_STAGES if args.github else STAGES
+    start, resume_projects = read_checkpoint(checkpoint, stages, not args.github) if args.resume else (0, ())
     mvn = shutil.which("mvn") or ("mvn.cmd" if os.name == "nt" else "mvn")
     env = os.environ.copy()
     tunnel = None
@@ -176,8 +192,8 @@ def main():
                         f"-DaltSnapshotDeploymentRepository=guicednet::{base}/snapshots"]
             print("Publishing to maven.guiced.net: snapshots and releases by artifact version", flush=True)
         else:
-            print("Publishing to existing GitHub Packages repositories", flush=True)
-        for index, stage in enumerate(STAGES[start:], start):
+            print("Publishing Entity Assist, JWebMP and Activity Master to GitHub Packages", flush=True)
+        for index, stage in enumerate(stages[start:], start):
             resuming_reactor = index == start and bool(resume_projects)
             # Maven 4 adds the remaining projects to its selection. Supplying the
             # original -pl as well would select the completed projects again.

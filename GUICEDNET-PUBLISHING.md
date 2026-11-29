@@ -1,6 +1,6 @@
-# Additional guiced.net Maven destination
+# Guiced Maven publishing
 
-The existing GitHub Packages and Maven Central deployment configurations remain unchanged. The guiced.net release and snapshot downloads are public:
+Guiced publishes Maven artifacts to maven.guiced.net. Maven Central release workflows and downstream GitHub Packages destinations are also available. The guiced.net Maven downloads are public.
 
 - https://maven.guiced.net/releases/
 - https://maven.guiced.net/snapshots/
@@ -13,7 +13,7 @@ After a failed suite deployment with `./deploy.sh`, run `./deploy.sh -r` to
 resume the failed stage and continue through the remaining stages. For a failed
 Maven reactor, Maven resumes from its saved list of remaining projects. Repeat
 any extra Maven options after `--`. Use `./deploy.sh -r --dry-run` to preview the
-commands or `./deploy.sh --github -r` to resume a GitHub Packages deployment.
+commands or `./deploy.sh --github -r` to resume a downstream GitHub Packages deployment.
 
 Both launchers default to eight Maven workers per reactor, including when
 resuming. Override the count with `./deploy.sh -T 4` in Bash or
@@ -29,7 +29,7 @@ mvn-guicednet -f JWebMP/core/pom.xml -DskipTests
 mvn-guicednet -f EntityAssist/EntityAssist/pom.xml -DskipTests
 ```
 
-These are publishing commands: run them only for versions intended for the public repository. Run existing GitHub Packages and/or Maven Central deployment as before; the new command is additive and does not send artifacts to either existing destination. Maven chooses the guiced.net release or snapshot endpoint by the project's version. Released versions are immutable; do not overwrite an existing release.
+These are publishing commands: run them only for versions intended for the public repository. Use the Maven Central release workflow or downstream GitHub Packages workflow for those destinations. Maven chooses the guiced.net release or snapshot endpoint by the project's version. Released versions are immutable; do not overwrite an existing release.
 
 Verified Maven group prefixes:
 
@@ -44,11 +44,13 @@ Do not publish proprietary or private artifacts into these public repositories.
 
 ## GitHub Actions
 
-The shared `GuicedEE/Workflows` project, BOM and BOM-submodules reusable workflows have an optional additional deployment step, after the existing destination succeeds. It is disabled for private repositories and verification-only jobs, and skips when the optional `GUICEDNET_PUBLISH_CONFIG` Actions secret is absent. Existing callers with explicit secret mappings pass that optional secret to deployment jobs. Guiced callers already using `secrets: inherit` need no extra mapping.
+The public GuicedEE Maven submodule workflows publish snapshots to [maven.guiced.net/snapshots](https://maven.guiced.net/snapshots/) on pushes to `main`, or to `master` where it is still the default branch. Maven checks each project's version, including individual reactor projects. Snapshot jobs require the `GUICEDNET_PUBLISH_CONFIG` Actions secret in the calling repository. Roll out the reusable workflows in `GuicedEE/Workflows` before the submodule callers.
+
+Manual GuicedEE publish jobs use the same gateway for snapshots or releases. Maven Central releases keep their existing workflow. The reusable workflows also support an optional additional upload to maven.guiced.net from other public repositories. Callers with explicit secret mappings pass the optional `GUICEDNET_PUBLISH_CONFIG` Actions secret to enable it. Guiced callers using `secrets: inherit` receive the secret from their repository.
 
 The encrypted credential bundle contains a dedicated forwarding-only SSH identity, a pinned known-hosts entry, and the project's scoped Maven publisher token. The CI SSH account cannot open shell sessions, forward an arbitrary port, or bypass the upload-validation service. Each of the four CI tokens is restricted to its project family.
 
-GitHub organization-wide secret management returned HTTP 403, so the explicitly authorized encrypted credential was installed and verified at repository level in 83 public OSS caller repositories (33 Guiced, 6 ActivityMaster, 43 JWebMP, 1 Entity Assist), plus the shared Workflows repository for its manual connectivity check. The five JWebMP Pro/Enterprise Java wrappers (WebAwesomePro, FullCalendarPro, FontAwesomePro, AgGridEnterprise and AgCharts-Enterprise) were subsequently explicitly approved for public Maven publishing, and their inspected binary JARs had module descriptors and no detected bundled vendor assets or credential patterns. The three shared workflows were pushed in commit `3347145`; 50 explicit caller updates were pushed using `[skip ci]` to avoid publishing real artifacts. All 33 Guiced callers already inherit the secret. Existing GitHub Packages and Central steps remain unchanged.
+GitHub organization-wide secret management returned HTTP 403, so the explicitly authorized encrypted credential was installed and verified at repository level in 83 public OSS caller repositories (33 Guiced, 6 ActivityMaster, 43 JWebMP, 1 Entity Assist), plus the shared Workflows repository for its manual connectivity check. The five JWebMP Pro/Enterprise Java wrappers (WebAwesomePro, FullCalendarPro, FontAwesomePro, AgGridEnterprise and AgCharts-Enterprise) were subsequently explicitly approved for public Maven publishing, and their inspected binary JARs had module descriptors and no detected bundled vendor assets or credential patterns. The three shared workflows were pushed in commit `3347145`; 50 explicit caller updates were pushed using `[skip ci]` to avoid publishing real artifacts. All 33 enrolled Guiced callers inherit the secret.
 
 ## Verification
 

@@ -5,7 +5,7 @@ on:
     inputs:
       centralRelease:
         type: boolean
-        description: Publish a release build to Maven Central. Leave off for GitHub Packages snapshots.
+        description: Publish a release build to Maven Central. Leave off to build Guiced locally and publish downstream packages.
         default: false
       skipTests:
         type: boolean
@@ -66,6 +66,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     name: Batch Central Publishing
+    env:
+      GUICED_GOAL: ${{ inputs.centralRelease && 'deploy' || 'install' }}
     steps:
 
       # ── Checkout with all submodules ────────────────
@@ -186,7 +188,14 @@ jobs:
           GUICEDEE_MODULES=""
           if [ "${{ inputs.profileGuicedee }}" = "true" ]; then GUICEDEE_MODULES="${GUICEDEE_MODULES:+$GUICEDEE_MODULES,}guicedee,guicedee-native"; fi
           if [ "${{ inputs.profileServices }}" = "true" ]; then GUICEDEE_MODULES="${GUICEDEE_MODULES:+$GUICEDEE_MODULES,}services"; fi
-          if [ "${{ inputs.profileEntityassist }}" = "true" ]; then GUICEDEE_MODULES="${GUICEDEE_MODULES:+$GUICEDEE_MODULES,}entityassist"; fi
+          ENTITYASSIST=""
+          if [ "${{ inputs.profileEntityassist }}" = "true" ]; then
+            if [ "${{ inputs.centralRelease }}" = "true" ]; then
+              GUICEDEE_MODULES="${GUICEDEE_MODULES:+$GUICEDEE_MODULES,}entityassist"
+            else
+              ENTITYASSIST="entityassist"
+            fi
+          fi
 
           JWEBMP_MODULES=""
           if [ "${{ inputs.profileJwebmp }}" = "true" ]; then JWEBMP_MODULES="jwebmp"; fi
@@ -198,6 +207,7 @@ jobs:
           if [ "${{ inputs.profileWebsites }}" = "true" ]; then WEBSITES="websites"; fi
 
           echo "guicedee_modules=$GUICEDEE_MODULES" >> "$GITHUB_OUTPUT"
+          echo "entityassist_modules=$ENTITYASSIST" >> "$GITHUB_OUTPUT"
           echo "jwebmp_modules=$JWEBMP_MODULES" >> "$GITHUB_OUTPUT"
           echo "activitymaster=$ACTIVITYMASTER" >> "$GITHUB_OUTPUT"
           echo "websites=$WEBSITES" >> "$GITHUB_OUTPUT"
@@ -211,17 +221,15 @@ jobs:
 
       # ── Deploy Versioner BOM ─────────────────────────
       # The Versioner BOM is the foundation for all other BOMs and must be deployed first.
-      - name: 'Maven: Deploy the Guiced flatten plugin snapshot'
-        if: ${{ !inputs.centralRelease && inputs.deployVersioner && endsWith(steps.profiles.outputs.version, '-SNAPSHOT') }}
+      - name: 'Maven: Install the Guiced flatten plugin'
         run: >
-          mvn -B -ntp deploy --file GuicedEE/services/Maven/flatten-maven-plugin/pom.xml
+          mvn -B -ntp install --file GuicedEE/services/Maven/flatten-maven-plugin/pom.xml
           -DskipTests -Dmaven.javadoc.skip=true -Dgpg.skip=true
-          -DaltSnapshotDeploymentRepository=github::https://maven.pkg.github.com/guicedee/packages
 
-      - name: 'Maven: Deploy Versioner'
+      - name: 'Maven: Build Versioner'
         if: ${{ inputs.deployVersioner }}
         run: >
-          mvn -B -ntp deploy
+          mvn -B -ntp ${{ env.GUICED_GOAL }}
           --file GuicedEE/bom/Versioner/pom.xml
           -DskipTests -Dmaven.consumer.pom=false
           ${{ inputs.centralRelease && '-Dcentral.publishing.skip=false -Dmaven.deploy.skip=true' || '' }}
@@ -232,7 +240,7 @@ jobs:
       # shares a single staging directory in reactor builds. For POM-only modules
       # the primary .pom can be lost, leaving orphaned .asc/.md5/.sha1 files that
       # Central rejects with "Failed to associate file with coordinates".
-      - name: 'Maven: Deploy Guiced BOMs'
+      - name: 'Maven: Build Guiced BOMs'
         if: ${{ inputs.deployGuicedeeBoms }}
         run: |
           set -e
@@ -261,7 +269,7 @@ jobs:
           for pom in "${BOMS[@]}"; do
             echo "──── Deploying $pom ────"
             find . -type d -name ".locks" -exec rm -rf {} + 2>/dev/null || true
-            mvn -B -ntp clean deploy \
+            mvn -B -ntp clean "$GUICED_GOAL" \
               --file "$pom" \
               -DskipTests -Dmaven.consumer.pom=false \
               $CENTRAL_ARGS \
@@ -269,15 +277,22 @@ jobs:
           done
 
       # ── Deploy Guiced Modules ─────────────────────
-      - name: 'Maven: Deploy Guiced Modules'
+      - name: 'Maven: Build Guiced Modules'
         if: ${{ steps.profiles.outputs.guicedee_modules != '' }}
         run: >
-          mvn -B -ntp deploy
+          mvn -B -ntp ${{ env.GUICED_GOAL }}
           "-P${{ steps.profiles.outputs.guicedee_modules }}"
           ${{ inputs.skipTests && '-DskipTests' || '' }}
           -Dmaven.consumer.pom=false
           ${{ inputs.centralRelease && '-Dcentral.publishing.skip=false -Dmaven.deploy.skip=true' || '' }}
           -U
+
+      - name: 'Maven: Publish Entity Assist to GitHub Packages'
+        if: ${{ steps.profiles.outputs.entityassist_modules != '' }}
+        run: >
+          mvn -B -ntp deploy -Pentityassist
+          ${{ inputs.skipTests && '-DskipTests' || '' }}
+          -Dmaven.consumer.pom=false -U
 
       # ── Deploy JWebMP BOMs ──────────────────────────
       - name: 'Maven: Deploy JWebMP BOMs'

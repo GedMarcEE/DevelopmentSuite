@@ -33,7 +33,7 @@ Guiced wires together [Google Guice](https://github.com/google/guice), [Vert.x 5
 
 ## 📦 Quick Start
 
-The development line uses `guiced.net:bom:2.7.0-SNAPSHOT`. Enable snapshots for the [public Guiced snapshot repository](https://maven.guiced.net/snapshots/) or [GitHub Packages](https://github.com/GuicedEE/Packages/packages). GitHub Packages uses Maven server `github` and a package-read token.
+The development line uses `guiced.net:bom:2.7.0-SNAPSHOT`. Enable snapshots for the [public Guiced snapshot repository](https://maven.guiced.net/snapshots/). Stable versions use the [public Guiced release repository](https://maven.guiced.net/releases/).
 
 ### 1. Import the BOM
 

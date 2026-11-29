@@ -436,46 +436,20 @@ DevSuite includes helper scripts for common operations:
 .\deploy.ps1
 ```
 
-### Guiced snapshots on GitHub Packages
+### Guiced Maven packages
 
-The active development line is `2.7.0-SNAPSHOT`. Consumers import `guiced.net:bom:2.7.0-SNAPSHOT` and select modules such as `guiced.net:inject` and `guiced.net:telemetry`. Enable snapshots for `https://maven.guiced.net/snapshots/` or for `https://maven.pkg.github.com/guicedee/packages`. GitHub Packages uses Maven server `github` and a package-read token. Builds that inherit Guiced's parent also resolve `guiced.net.maven:flatten-maven-plugin` through GitHub Packages.
+Consumers import `guiced.net:bom:2.7.0-SNAPSHOT` and select modules such as `guiced.net:inject` and `guiced.net:telemetry`. Guiced artifacts and Maven plugins resolve through the public [snapshot repository](https://maven.guiced.net/snapshots/) and [release repository](https://maven.guiced.net/releases/).
 
-Run **Actions → Batch Central Publishing** with `centralRelease` off to publish snapshots. The workflow publishes the flatten plugin before Versioner and the Guiced reactor, then builds downstream projects with the new BOM. Publish the Guiced and JWebMP snapshots before running the website deployment workflows. The Guiced site reads both registries using its existing package credentials.
+Guiced submodule Actions publish snapshots on pushes to the main branch. The modular Guiced flatten plugin is published by the Services workflow. Publish it before rolling out builds that resolve it from the new repository.
 
-The reusable publication workflows can also publish modular artifacts to `guiced.net` when their optional publisher secret is configured. The flatten plugin is distributed through GitHub Packages because the public registry requires an explicit module descriptor on binary JARs.
-
-On a host with the configured `mvn-guicednet` publisher, install the flatten plugin locally first. To publish the Guiced platform reactor to the public snapshot repository, run:
+For a local publication, run `./deploy.sh` or `./deploy.ps1` with the Guiced Maven publisher configured. To publish a specific Maven project, use `mvn-guicednet` from a configured host.
 
 ```bash
-./mvnw -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml -DskipTests install
-projects=$(python3 publish-guicedee-release.py inventory | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)))')
-mvn-guicednet -P'?guicedee-boms,?services,?guicedee,?guicedee-native' -pl "$projects,!GuicedEE/kotlin/examples/basic" -DskipTests
+mvn-guicednet -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml -DskipTests
+mvn-guicednet -f GuicedEE/client/pom.xml -DskipTests
 ```
 
-### Publish a Guiced release to GitHub Packages
-
-Use Python 3.11+, Maven 4, and the manifest from the prepared release. The
-publisher uploads the POMs, binaries, sources, and Javadoc to
-[GuicedEE/Packages](https://github.com/GuicedEE/Packages/packages), then verifies
-each download against the manifest. Run the same command again to resume or
-add `--verify-only` to check the registry without uploading.
-
-Configure a Maven server with ID `github` in `~/.m2/settings.xml`. Use your
-GitHub login and a classic token with `write:packages` for publishing or
-`read:packages` for verification. The settings can reference environment
-variables for both values.
-
-```powershell
-python publish-github-packages.py 2.6.0 target/release-2.6.0/production/manifest.json
-```
-
-For a new release, build and install the Guiced release reactor with its
-sources and Javadoc. Then run `python publish-guicedee-release.py prepare --version VERSION`
-with the release signing key available and `MAVEN_GPG_PASSPHRASE` set. Use the
-resulting `target/release-VERSION/production/manifest.json` with the publisher.
-
-Consumers can use the same Maven server ID with the repository URL
-`https://maven.pkg.github.com/guicedee/packages` and a token with `read:packages`.
+**Batch Central Publishing** publishes releases to Maven Central with `centralRelease` enabled. With it disabled, the workflow installs Guiced artifacts on the runner and publishes the selected downstream packages to their existing GitHub Packages repositories. See [Guiced Maven publishing](GUICEDNET-PUBLISHING.md) for upload access and resume options.
 
 ### Git Submodule Management
 

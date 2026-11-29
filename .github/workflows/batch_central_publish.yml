@@ -19,7 +19,7 @@ on:
         default: true
       deployGuicedeeBoms:
         type: boolean
-        description: Deploy GuicedEE BOMs and Parent POM
+        description: Deploy Guiced BOMs and Parent POM
         default: true
       deployJwebmpBoms:
         type: boolean
@@ -29,7 +29,7 @@ on:
       # ── Project Profiles ────────────────────────────
       profileGuicedee:
         type: boolean
-        description: Include the 'guicedee' profile (GuicedEE modules)
+        description: Include the 'guicedee' profile (Guiced modules)
         default: true
       profileServices:
         type: boolean
@@ -156,7 +156,7 @@ jobs:
               },
               {
                 "id": "guicednet-snapshots",
-                "name": "GuicedEE public snapshots",
+                "name": "Guiced public snapshots",
                 "url": "https://maven.guiced.net/snapshots/",
                 "releases": { "enabled": "false" },
                 "snapshots": { "enabled": "true" }
@@ -172,7 +172,7 @@ jobs:
 
       # ── Build Active Profiles per Namespace ──────────
       # Central Publishing requires one namespace per deployment, so we split
-      # GuicedEE (guiced.net), JWebMP (com.jwebmp), and Activity Master into separate runs.
+      # Guiced (guiced.net), JWebMP (com.jwebmp), and Activity Master into separate runs.
       # BOMs are also deployed separately from modules (POM-only artifacts need their own deployment).
       - name: Build profiles lists
         id: profiles
@@ -202,8 +202,8 @@ jobs:
           echo "activitymaster=$ACTIVITYMASTER" >> "$GITHUB_OUTPUT"
           echo "websites=$WEBSITES" >> "$GITHUB_OUTPUT"
 
-          echo "GuicedEE BOMs: ${{ inputs.deployGuicedeeBoms }}"
-          echo "GuicedEE modules: $GUICEDEE_MODULES"
+          echo "Guiced BOMs: ${{ inputs.deployGuicedeeBoms }}"
+          echo "Guiced modules: $GUICEDEE_MODULES"
           echo "JWebMP BOMs: ${{ inputs.deployJwebmpBoms }}"
           echo "JWebMP modules: $JWEBMP_MODULES"
           echo "Activity Master: $ACTIVITYMASTER"
@@ -211,7 +211,7 @@ jobs:
 
       # ── Deploy Versioner BOM ─────────────────────────
       # The Versioner BOM is the foundation for all other BOMs and must be deployed first.
-      - name: 'Maven: Deploy the GuicedEE flatten plugin snapshot'
+      - name: 'Maven: Deploy the Guiced flatten plugin snapshot'
         if: ${{ !inputs.centralRelease && inputs.deployVersioner && endsWith(steps.profiles.outputs.version, '-SNAPSHOT') }}
         run: >
           mvn -B -ntp deploy --file GuicedEE/services/Maven/flatten-maven-plugin/pom.xml
@@ -227,12 +227,12 @@ jobs:
           ${{ inputs.centralRelease && '-Dcentral.publishing.skip=false -Dmaven.deploy.skip=true' || '' }}
           -U
 
-      # ── Deploy GuicedEE BOMs ────────────────────────
+      # ── Deploy Guiced BOMs ────────────────────────
       # Each BOM is deployed individually because the central-publishing plugin
       # shares a single staging directory in reactor builds. For POM-only modules
       # the primary .pom can be lost, leaving orphaned .asc/.md5/.sha1 files that
       # Central rejects with "Failed to associate file with coordinates".
-      - name: 'Maven: Deploy GuicedEE BOMs'
+      - name: 'Maven: Deploy Guiced BOMs'
         if: ${{ inputs.deployGuicedeeBoms }}
         run: |
           set -e
@@ -268,8 +268,8 @@ jobs:
               -U
           done
 
-      # ── Deploy GuicedEE Modules ─────────────────────
-      - name: 'Maven: Deploy GuicedEE Modules'
+      # ── Deploy Guiced Modules ─────────────────────
+      - name: 'Maven: Deploy Guiced Modules'
         if: ${{ steps.profiles.outputs.guicedee_modules != '' }}
         run: >
           mvn -B -ntp deploy

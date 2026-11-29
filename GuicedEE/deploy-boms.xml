@@ -7,8 +7,8 @@
     <version>2.0.2-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>GuicedEE BOM Deploy Aggregator</name>
-    <description>Aggregator to deploy all GuicedEE BOMs and parent in a single Central deployment bundle.</description>
+    <name>Guiced BOM Deploy Aggregator</name>
+    <description>Aggregator to deploy all Guiced BOMs and parent in a single Central deployment bundle.</description>
 
     <properties>
         <!-- The aggregator itself produces no artifact -->

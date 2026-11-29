@@ -1,6 +1,6 @@
 # deploy-central.ps1
 #
-# Orchestrates the GuicedEE 2.2.0 release to Maven Central in dependency-correct waves,
+# Orchestrates the Guiced 2.2.0 release to Maven Central in dependency-correct waves,
 # parallelising wherever Sonatype's validation allows it.
 #
 #   WAVE 1 : group 1  versioner                       (self-validating, no parent)
@@ -46,7 +46,7 @@ $logDir  = Join-Path $PSScriptRoot 'logs/central'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 Write-Host ""
-Write-Host "=== GuicedEE $version -> Maven Central ===" -ForegroundColor Magenta
+Write-Host "=== Guiced $version -> Maven Central ===" -ForegroundColor Magenta
 Write-Host "  wave 1 : versioner                (1 bundle)"
 Write-Host "  wave 2 : 12 BOMs + parent         (1 bundle)"
 Write-Host "  wave 3 : services || modules      (1 bundle each)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# Push the GuicedEE website Docker image to Docker Hub (Windows PowerShell version)
+# Push the Guiced website Docker image to Docker Hub (Windows PowerShell version)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 

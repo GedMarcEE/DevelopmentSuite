@@ -11,7 +11,7 @@ final class GuicedDiscoverySubstitutions {
     @Substitute
     private void loadScanner() {
         if (!NativeDiscoveryMode.mode().equals("spi")) {
-            throw new IllegalStateException("Native GuicedEE requires GUICEDEE_DISCOVERY_MODE=spi and IGuiceDiscovery providers; runtime classpath scanning is unavailable");
+            throw new IllegalStateException("Native Guiced requires GUICEDEE_DISCOVERY_MODE=spi and IGuiceDiscovery providers; runtime classpath scanning is unavailable");
         }
     }
 }

@@ -158,15 +158,15 @@ jobs:
         run: mvn -B deploy --file GuicedEE/bom/VertxBOM/pom.xml -U ${{ env.CENTRAL_PROFILE }}
 
       # ══════════════════════════════════════════════
-      # Layer 2 – GuicedEE BOM (depends on all sub-BOMs)
+      # Layer 2 – Guiced BOM (depends on all sub-BOMs)
       # ══════════════════════════════════════════════
-      - name: 'BOM: GuicedEE'
+      - name: 'BOM: Guiced'
         run: mvn -B deploy --file GuicedEE/bom/pom.xml -U ${{ env.CENTRAL_PROFILE }}
 
       # ══════════════════════════════════════════════
       # Layer 3 – Parent POM
       # ══════════════════════════════════════════════
-      - name: 'BOM: GuicedEE Parent'
+      - name: 'BOM: Guiced Parent'
         run: mvn -B deploy --file GuicedEE/parent/pom.xml -U ${{ env.CENTRAL_PROFILE }}
 
       # ══════════════════════════════════════════════

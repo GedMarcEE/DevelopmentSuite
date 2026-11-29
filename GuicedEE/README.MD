@@ -1,4 +1,4 @@
-# GuicedEE
+# Guiced
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Maven Central](https://img.shields.io/maven-central/v/guiced.net/inject)](https://central.sonatype.com/artifact/guiced.net/inject)
@@ -10,17 +10,17 @@
 
 **A modular, Guice-first application platform for building reactive Java services on Vert.x 5.**
 
-GuicedEE wires together [Google Guice](https://github.com/google/guice), [Vert.x 5](https://vertx.io/), and the [MicroProfile](https://microprofile.io/) specification ecosystem into a cohesive, JPMS-native platform. Every module is designed around SPI discovery, annotation-driven configuration, and environment variable overrides — so you get production-ready defaults with zero boilerplate.
+Guiced wires together [Google Guice](https://github.com/google/guice), [Vert.x 5](https://vertx.io/), and the [MicroProfile](https://microprofile.io/) specification ecosystem into a cohesive, JPMS-native platform. Every module is designed around SPI discovery, annotation-driven configuration, and environment variable overrides — so you get production-ready defaults with zero boilerplate.
 
 > **Website:** [https://guicedee.com](https://guicedee.com)
 > **Organization:** [https://github.com/GuicedEE](https://github.com/GuicedEE)
-> **GuicedEE 2.6.0:** [Modular SDKs, shared dependencies and application-linked benchmarks](RELEASE-2.6.0.md)
+> **Guiced 2.6.0:** [Modular SDKs, shared dependencies and application-linked benchmarks](RELEASE-2.6.0.md)
 
 2.6.0 includes grouped Firebase Admin and Commercetools GraphQL client modules, modular Zstd/Okio wrappers, corrected SDK Javadocs, and full application jlink benchmarks. Commercetools shares external modular dependencies and uses Jackson 3 core/databind only. See the release notes for validation and publication status.
 
 ---
 
-## ✨ Why GuicedEE?
+## ✨ Why Guiced?
 
 - **Guice-first DI** — All lifecycle, routing, persistence, messaging, and telemetry are wired through a single Guice injector. `@Inject` works everywhere.
 - **Vert.x 5 reactive core** — Non-blocking HTTP, WebSockets, event bus, SQL clients, and RabbitMQ — all on the Vert.x event loop with Mutiny `Uni`/`Multi` support.
@@ -33,7 +33,7 @@ GuicedEE wires together [Google Guice](https://github.com/google/guice), [Vert.x
 
 ## 📦 Quick Start
 
-The development line uses `guiced.net:bom:2.7.0-SNAPSHOT`. Enable snapshots for the [public GuicedEE snapshot repository](https://maven.guiced.net/snapshots/) or [GitHub Packages](https://github.com/GuicedEE/Packages/packages). GitHub Packages uses Maven server `github` and a package-read token.
+The development line uses `guiced.net:bom:2.7.0-SNAPSHOT`. Enable snapshots for the [public Guiced snapshot repository](https://maven.guiced.net/snapshots/) or [GitHub Packages](https://github.com/GuicedEE/Packages/packages). GitHub Packages uses Maven server `github` and a package-read token.
 
 ### 1. Import the BOM
 
@@ -126,7 +126,7 @@ module my.app {
 │  Health  │ Metrics  │  Config  │         Fault Tolerance             │
 │(MP Health)│(Dropwiz.)│(SmallRye)│           (MP FT)                  │
 ├──────────┴──────────┴──────────┴─────────────────────────────────────┤
-│        GuicedEE Inject · Guice Injector · ClassGraph · SPI          │
+│        Guiced Inject · Guice Injector · ClassGraph · SPI          │
 ├─────────────────────────────────────────────────────────────────────┤
 │     Client SPI · Lifecycle Hooks · CallScope · Representations      │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -188,7 +188,7 @@ module my.app {
 
 ### Migration & Compatibility
 
-> These modules are **not** part of the GuicedEE foundation. They exist to assist projects migrating from other DI frameworks (Jakarta CDI, Spring, etc.) to the native Guice-first model. New projects should use Guice annotations and APIs directly.
+> These modules are **not** part of the Guiced foundation. They exist to assist projects migrating from other DI frameworks (Jakarta CDI, Spring, etc.) to the native Guice-first model. New projects should use Guice annotations and APIs directly.
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
@@ -198,7 +198,7 @@ module my.app {
 
 | Module | Artifact | Description |
 |--------|----------|-------------|
-| [**BOM**](bom/) | `guiced.net:bom` | Bill of Materials — centralized version management for all GuicedEE artifacts |
+| [**BOM**](bom/) | `guiced.net:bom` | Bill of Materials — centralized version management for all Guiced artifacts |
 | [**Parent**](parent/) | `guiced.net:parent` | Parent POM — shared plugin management, Java toolchain, encoding, and build configuration |
 | [**Services**](services/) | Various | JPMS wrappers — third-party libraries repackaged with `module-info.java` (Hibernate, Guice, Jackson, Vert.x, etc.) |
 | [**Representations**](representations/) | `guiced.net.representations` | DDD value objects and representation interfaces shared across modules |
@@ -214,7 +214,7 @@ module my.app {
 
 ## 🔄 Lifecycle
 
-GuicedEE manages a deterministic startup/shutdown lifecycle through SPI hooks:
+Guiced manages a deterministic startup/shutdown lifecycle through SPI hooks:
 
 ```
 ┌─ IGuiceConfigurator         Configure ClassGraph scan
@@ -239,7 +239,7 @@ Override `sortOrder()` on any lifecycle hook to control execution order.
 
 ## ⚙️ Configuration Philosophy
 
-Every GuicedEE module follows the same three-tier configuration pattern:
+Every Guiced module follows the same three-tier configuration pattern:
 
 1. **Annotations** — `@TelemetryOptions`, `@MetricsOptions`, `@HealthOptions`, `@RabbitConnectionOptions`, `@Endpoint`, etc.
 2. **Environment variables / system properties** — Override any annotation attribute at deploy time without code changes.
@@ -286,7 +286,7 @@ Modules that require external services (databases, RabbitMQ, telemetry collector
 ```bash
 # Clone with submodules
 git clone --recurse-submodules https://github.com/GuicedEE/GuicedEE.git
-cd GuicedEE
+cd Guiced
 
 # Build all modules
 mvn -B -ntp clean install
@@ -309,7 +309,7 @@ cd inject && mvn -B -ntp clean install
 
 ### SPI & ServiceLoader
 
-GuicedEE modules discover each other through JPMS `provides`/`uses` directives. Register your Guice modules, lifecycle hooks, REST resources, health checks, and message consumers via `ServiceLoader`:
+Guiced modules discover each other through JPMS `provides`/`uses` directives. Register your Guice modules, lifecycle hooks, REST resources, health checks, and message consumers via `ServiceLoader`:
 
 ```java
 module my.app {
@@ -324,7 +324,7 @@ module my.app {
 
 ### CallScope
 
-GuicedEE provides a `@CallScope` for request-scoped injection (WebSocket connections, REST requests). Scoped properties are available via `CallScopeProperties`.
+Guiced provides a `@CallScope` for request-scoped injection (WebSocket connections, REST requests). Scoped properties are available via `CallScopeProperties`.
 
 ### CRTP Fluent APIs
 
@@ -345,11 +345,11 @@ Annotate packages with `@Verticle` to scope components to dedicated Vert.x verti
 
 ## 🗺️ Ecosystem
 
-GuicedEE is part of a larger ecosystem:
+Guiced is part of a larger ecosystem:
 
 | Project | Description |
 |---------|-------------|
-| [**EntityAssist**](../EntityAssist/EntityAssist/) | Reactive entity CRUD framework built on GuicedEE Persistence |
+| [**EntityAssist**](../EntityAssist/EntityAssist/) | Reactive entity CRUD framework built on Guiced Persistence |
 | [**JWebMP**](../JWebMP/) | Server-side web component framework with Vert.x rendering |
 | [**ActivityMaster**](../ActivityMaster/) | Domain-driven application modules (profiles, tasks, payments, etc.) |
 | [**AIRules**](../AIRules/) | AI agent rules, prompts, and workspace policies |
@@ -371,10 +371,10 @@ Contributions are welcome! Please follow these guidelines:
 
 ## 📄 License
 
-GuicedEE code is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), except where a module or source file specifies other terms. Repackaged third-party code retains its upstream license. See [GuicedEE Services](services/#license) for details.
+Guiced code is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), except where a module or source file specifies other terms. Repackaged third-party code retains its upstream license. See [Guiced Services](services/#license) for details.
 
 ```
-Copyright 2025 GuicedEE Contributors
+Copyright 2025 Guiced Contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

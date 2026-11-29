@@ -1,6 +1,6 @@
-# GuicedEE 2.5.0
+# Guiced 2.5.0
 
-Release coordinates for the GuicedEE BOMs, parents, runtime modules and JPMS
+Release coordinates for the Guiced BOMs, parents, runtime modules and JPMS
 service wrappers are prepared for Maven Central. Third-party dependency pins
 are unchanged by this release-version update.
 

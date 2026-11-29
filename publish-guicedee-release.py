@@ -1,4 +1,4 @@
-"""Prepare and publish verified GuicedEE release artifacts in four resumable bundles.
+"""Prepare and publish verified Guiced release artifacts in four resumable bundles.
 
 Uses existing Maven install outputs; never builds, cleans, commits or tags.
 Credentials stay in memory. GPG receives its passphrase through stdin.
@@ -142,7 +142,7 @@ def audit():
                   if not all(r[k] for k in ('exists', 'sources', 'javadoc', 'moduleVersionMatches'))]
     if incomplete:
         raise RuntimeError('Incomplete release artifacts: ' + ', '.join(incomplete))
-    print(f'GuicedEE {VERSION}: {len(rows)} components and {len(artifacts)} JPMS JARs audited locally.')
+    print(f'Guiced {VERSION}: {len(rows)} components and {len(artifacts)} JPMS JARs audited locally.')
 
 
 def prepare():
@@ -263,7 +263,7 @@ def upload(batch):
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 raise
-    boundary = 'GuicedEE' + uuid.uuid4().hex
+    boundary = 'Guiced' + uuid.uuid4().hex
     prefix = ('--' + boundary + '\r\nContent-Disposition: form-data; name="bundle"; filename="' + bundle.name
               + '"\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
     suffix = ('\r\n--' + boundary + '--\r\n').encode()
@@ -272,7 +272,7 @@ def upload(batch):
     path = '/api/v1/publisher/upload?' + urllib.parse.urlencode({'name': name, 'publishingType': 'AUTOMATIC'})
     connection.putrequest('POST', path)
     connection.putheader('Authorization', authorization())
-    connection.putheader('User-Agent', 'GuicedEE-Release/' + VERSION)
+    connection.putheader('User-Agent', 'Guiced-Release/' + VERSION)
     connection.putheader('Content-Type', 'multipart/form-data; boundary=' + boundary)
     connection.putheader('Content-Length', str(len(prefix) + bundle.stat().st_size + len(suffix)))
     connection.endheaders()
@@ -343,7 +343,7 @@ def run():
         for job in concurrent.futures.as_completed(jobs):
             job.result()
     total = sum(len(info['components']) for info in json.loads((OUT / 'manifest.json').read_text()).values())
-    print(f'All {total} GuicedEE release components are published and verified from Central.', flush=True)
+    print(f'All {total} Guiced release components are published and verified from Central.', flush=True)
 
 
 if __name__ == '__main__':

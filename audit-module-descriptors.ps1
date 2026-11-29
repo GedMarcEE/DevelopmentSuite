@@ -1,6 +1,6 @@
 # audit-module-descriptors.ps1
 #
-# Verifies that every published GuicedEE artifact has a JPMS module descriptor whose
+# Verifies that every published Guiced artifact has a JPMS module descriptor whose
 # exported/opened packages actually exist inside the jar.
 #
 # WHY THIS EXISTS

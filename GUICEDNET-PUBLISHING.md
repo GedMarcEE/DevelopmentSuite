@@ -9,6 +9,16 @@ All writes use a private SSH tunnel to the upload-validation gateway. Uploads mu
 
 ## Local publishing on Angeloft
 
+After a failed suite deployment with `./deploy.sh`, run `./deploy.sh -r` to
+resume the failed stage and continue through the remaining stages. For a failed
+Maven reactor, Maven resumes from its saved list of remaining projects. Repeat
+any extra Maven options after `--`. Use `./deploy.sh -r --dry-run` to preview the
+commands or `./deploy.sh --github -r` to resume a GitHub Packages deployment.
+
+Both launchers default to eight Maven workers per reactor, including when
+resuming. Override the count with `./deploy.sh -T 4` in Bash or
+`./deploy.ps1 -T 4` in PowerShell. The deployment stages still run in order.
+
 The installed `~/bin/mvn-guicednet` command opens and closes a private SSH connection automatically. It reads the existing publisher credential only over the verified SSH connection and supplies it to the Maven settings entry `guicednet` through an environment variable.
 
 ```bash
@@ -25,7 +35,7 @@ Verified Maven group prefixes:
 
 | Family | Allowed groups |
 | --- | --- |
-| GuicedEE | `guiced.net` and subgroups, legacy `com.guicedee` |
+| Guiced | `guiced.net` and subgroups, legacy `com.guicedee` |
 | ActivityMaster | `com.activity-master` and subgroups |
 | JWebMP | `com.jwebmp` and subgroups |
 | Entity Assist | `com.entityassist`, `com.entity-assist` and subgroups |
@@ -34,11 +44,11 @@ Do not publish proprietary or private artifacts into these public repositories.
 
 ## GitHub Actions
 
-The shared `GuicedEE/Workflows` project, BOM and BOM-submodules reusable workflows have an optional additional deployment step, after the existing destination succeeds. It is disabled for private repositories and verification-only jobs, and skips when the optional `GUICEDNET_PUBLISH_CONFIG` Actions secret is absent. Existing callers with explicit secret mappings pass that optional secret to deployment jobs. GuicedEE callers already using `secrets: inherit` need no extra mapping.
+The shared `GuicedEE/Workflows` project, BOM and BOM-submodules reusable workflows have an optional additional deployment step, after the existing destination succeeds. It is disabled for private repositories and verification-only jobs, and skips when the optional `GUICEDNET_PUBLISH_CONFIG` Actions secret is absent. Existing callers with explicit secret mappings pass that optional secret to deployment jobs. Guiced callers already using `secrets: inherit` need no extra mapping.
 
 The encrypted credential bundle contains a dedicated forwarding-only SSH identity, a pinned known-hosts entry, and the project's scoped Maven publisher token. The CI SSH account cannot open shell sessions, forward an arbitrary port, or bypass the upload-validation service. Each of the four CI tokens is restricted to its project family.
 
-GitHub organization-wide secret management returned HTTP 403, so the explicitly authorized encrypted credential was installed and verified at repository level in 83 public OSS caller repositories (33 GuicedEE, 6 ActivityMaster, 43 JWebMP, 1 Entity Assist), plus the shared Workflows repository for its manual connectivity check. The five JWebMP Pro/Enterprise Java wrappers (WebAwesomePro, FullCalendarPro, FontAwesomePro, AgGridEnterprise and AgCharts-Enterprise) were subsequently explicitly approved for public Maven publishing, and their inspected binary JARs had module descriptors and no detected bundled vendor assets or credential patterns. The three shared workflows were pushed in commit `3347145`; 50 explicit caller updates were pushed using `[skip ci]` to avoid publishing real artifacts. All 33 GuicedEE callers already inherit the secret. Existing GitHub Packages and Central steps remain unchanged.
+GitHub organization-wide secret management returned HTTP 403, so the explicitly authorized encrypted credential was installed and verified at repository level in 83 public OSS caller repositories (33 Guiced, 6 ActivityMaster, 43 JWebMP, 1 Entity Assist), plus the shared Workflows repository for its manual connectivity check. The five JWebMP Pro/Enterprise Java wrappers (WebAwesomePro, FullCalendarPro, FontAwesomePro, AgGridEnterprise and AgCharts-Enterprise) were subsequently explicitly approved for public Maven publishing, and their inspected binary JARs had module descriptors and no detected bundled vendor assets or credential patterns. The three shared workflows were pushed in commit `3347145`; 50 explicit caller updates were pushed using `[skip ci]` to avoid publishing real artifacts. All 33 Guiced callers already inherit the secret. Existing GitHub Packages and Central steps remain unchanged.
 
 ## Verification
 

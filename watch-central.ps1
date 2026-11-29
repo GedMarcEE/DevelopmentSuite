@@ -1,5 +1,5 @@
 # watch-central.ps1
-# Polls Maven Central for GuicedEE release artifacts and appends a compact
+# Polls Maven Central for Guiced release artifacts and appends a compact
 # status line to _central_status.txt every $IntervalSeconds until everything is live
 # (or -MaxMinutes elapses). Purely read-only - it never publishes anything.
 

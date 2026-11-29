@@ -135,7 +135,7 @@ try {
 } finally {
     $ErrorActionPreference = 'Stop'
 }
-if ($releaseExitCode -ne 0) { throw "GuicedEE release $Stage failed; see $releaseOutput" }
+if ($releaseExitCode -ne 0) { throw "Guiced release $Stage failed; see $releaseOutput" }
 
 if ($Stage -eq 'Package') {
     foreach ($module in $releaseModules) {

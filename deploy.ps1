@@ -6,6 +6,9 @@ if ($args.Count -eq 0 -or $args[0] -ne '--central') {
     exit $LASTEXITCODE
 }
 $args = @($args | Select-Object -Skip 1)
+if (-not ($args -cmatch '^-T|^--threads(?:=|$)')) {
+    $args = @('-T', '8') + $args
+}
 
 # Clean .locks directories from project-local-repo (Maven 4 artifact)
 Get-ChildItem -Path . -Filter ".locks" -Recurse -Force -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
@@ -28,8 +31,8 @@ if ($LASTEXITCODE -ne 0) { Write-Host "Versioner deploy failed"; exit $LASTEXITC
 # Clean .locks again before batch deploy
 Get-ChildItem -Path . -Filter ".locks" -Recurse -Force -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-# Deploy all GuicedEE BOMs + parent individually (avoids reactor staging issues)
-Write-Host "──── Deploying GuicedEE BOMs + Parent ────"
+# Deploy all Guiced BOMs + parent individually (avoids reactor staging issues)
+Write-Host "──── Deploying Guiced BOMs + Parent ────"
 
 $guicedeeBoms = @(
   "GuicedEE/bom/StandaloneBOM/pom.xml",
@@ -61,12 +64,12 @@ foreach ($pom in $guicedeeBoms) {
   if ($LASTEXITCODE -ne 0) { Write-Host "$pom deploy failed"; exit $LASTEXITCODE }
 }
 
-if ($LASTEXITCODE -ne 0) { Write-Host "GuicedEE BOMs deploy failed"; exit $LASTEXITCODE }
+if ($LASTEXITCODE -ne 0) { Write-Host "Guiced BOMs deploy failed"; exit $LASTEXITCODE }
 
-# Clean .locks before GuicedEE modules deploy
+# Clean .locks before Guiced modules deploy
 Get-ChildItem -Path . -Filter ".locks" -Recurse -Force -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-# Batch deploy GuicedEE modules namespace (modules + services) as a single bundle
+# Batch deploy Guiced modules namespace (modules + services) as a single bundle
 mvn -B -ntp deploy `
   "-Pguicedee,services,entityassist" `
   -DskipTests "-Dmaven.consumer.pom=false" `
@@ -77,7 +80,7 @@ mvn -B -ntp deploy `
   -U `
   @args
 
-if ($LASTEXITCODE -ne 0) { Write-Host "GuicedEE deploy failed"; exit $LASTEXITCODE }
+if ($LASTEXITCODE -ne 0) { Write-Host "Guiced deploy failed"; exit $LASTEXITCODE }
 
 # Clean .locks before JWebMP deploy
 Get-ChildItem -Path . -Filter ".locks" -Recurse -Force -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue

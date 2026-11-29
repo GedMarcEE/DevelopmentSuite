@@ -186,7 +186,7 @@ jobs:
     secrets: inherit
 
   # ──────────────────────────────────────────────
-  # Layer 4 – GuicedEE BOM (depends on all sub-BOMs)
+  # Layer 4 – Guiced BOM (depends on all sub-BOMs)
   # ──────────────────────────────────────────────
   GuicedEE-BOM:
     uses: GuicedEE/Workflows/.github/workflows/bom.yml@master
@@ -206,12 +206,12 @@ jobs:
     if: ${{ !failure() }}
     with:
       repository: 'GuicedEE/BOM'
-      name: 'GuicedEE BOM'
+      name: 'Guiced BOM'
       publishToCentral: ${{ inputs.centralRelease }}
     secrets: inherit
 
   # ──────────────────────────────────────────────
-  # Layer 5 – Parent POM (depends on GuicedEE BOM)
+  # Layer 5 – Parent POM (depends on Guiced BOM)
   # ──────────────────────────────────────────────
   Parent:
     uses: GuicedEE/Workflows/.github/workflows/bom.yml@master
@@ -220,12 +220,12 @@ jobs:
     if: ${{ !failure() }}
     with:
       repository: 'GuicedEE/Parent'
-      name: 'GuicedEE Parent'
+      name: 'Guiced Parent'
       publishToCentral: ${{ inputs.centralRelease }}
     secrets: inherit
 
   # ──────────────────────────────────────────────
-  # Layer 5b – JWebMP Parent (depends on GuicedEE Parent + JWebMP BOM)
+  # Layer 5b – JWebMP Parent (depends on Guiced Parent + JWebMP BOM)
   # ──────────────────────────────────────────────
   JWebMP-Parent:
     uses: GuicedEE/Workflows/.github/workflows/bom.yml@master
@@ -1347,7 +1347,7 @@ jobs:
     secrets: inherit
 
   # ──────────────────────────────────────────────
-  # Layer 13h – Activity Master Parent (depends on GuicedEE Parent, JWebMP Parent, AM BOM, Hibernate, Vertx Mutiny)
+  # Layer 13h – Activity Master Parent (depends on Guiced Parent, JWebMP Parent, AM BOM, Hibernate, Vertx Mutiny)
   # ──────────────────────────────────────────────
   AM-Parent:
     uses: GuicedEE/Workflows/.github/workflows/bom.yml@master

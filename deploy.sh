@@ -7,6 +7,17 @@ if [[ "${1:-}" != --central ]]; then
 fi
 shift
 
+threads=(-T 8)
+for arg in "$@"; do
+  case "$arg" in
+    -T*|--threads|--threads=*)
+      threads=()
+      break
+      ;;
+  esac
+done
+set -- "${threads[@]}" "$@"
+
 # Clean .locks directories from project-local-repo (Maven 4 artifact)
 find . -type d -name ".locks" 2>/dev/null | xargs rm -rf 2>/dev/null || true
 
@@ -26,8 +37,8 @@ mvn -B -ntp clean deploy \
 # Clean .locks again before batch deploy
 find . -type d -name ".locks" 2>/dev/null | xargs rm -rf 2>/dev/null || true
 
-# Deploy all GuicedEE BOMs + parent individually (avoids reactor staging issues)
-echo "──── Deploying GuicedEE BOMs + Parent ────"
+# Deploy all Guiced BOMs + parent individually (avoids reactor staging issues)
+echo "──── Deploying Guiced BOMs + Parent ────"
 
 guicedeeBoms=(
   "GuicedEE/bom/StandaloneBOM/pom.xml"
@@ -58,10 +69,10 @@ for pom in "${guicedeeBoms[@]}"; do
     -U "$@"
 done
 
-# Clean .locks before GuicedEE modules deploy
+# Clean .locks before Guiced modules deploy
 find . -type d -name ".locks" 2>/dev/null | xargs rm -rf 2>/dev/null || true
 
-# Batch deploy GuicedEE modules namespace (modules + services + entityassist)
+# Batch deploy Guiced modules namespace (modules + services + entityassist)
 mvn -B -ntp deploy \
   "-Pguicedee,services,entityassist" \
   -DskipTests "-Dmaven.consumer.pom=false" \

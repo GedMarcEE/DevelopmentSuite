@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Deploy the DevelopmentSuite without exposing the private upload gateway."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shlex
 import shutil
 import socket
 import subprocess
+import tempfile
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -44,16 +46,80 @@ STAGES = [
     reactor("activity-master"),
 ]
 
+MAVEN_RESUME = ROOT / "target" / "resume.properties"
+
+
+def remaining_projects():
+    try:
+        contents = MAVEN_RESUME.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ()
+    for line in contents.splitlines():
+        if line.startswith("remainingProjects="):
+            projects = line.partition("=")[2].replace(r"\:", ":")
+            return tuple(project.strip() for project in projects.split(",") if project.strip())
+    return ()
+
+
+def stage_name(stage):
+    return stage[1] if stage[0] == "-f" else stage[0]
+
+
+def legacy_resume_stage(projects):
+    # Maven's root checkpoint predates the launcher's per-destination checkpoint.
+    remaining = set(projects)
+    for index, stage in enumerate(STAGES):
+        if stage[0] == "-f":
+            continue
+        coordinates = set()
+        for path in stage[-1].split(","):
+            pom = ET.parse(ROOT / path / "pom.xml").getroot()
+            group = pom.findtext("{*}groupId") or pom.findtext("{*}parent/{*}groupId")
+            coordinates.add(f"{group}:{pom.findtext('{*}artifactId')}")
+        if remaining <= coordinates:
+            return index
+    raise SystemExit("Maven's saved projects do not match a deployment stage.")
+
+
+def read_checkpoint(checkpoint, allow_legacy):
+    projects = remaining_projects()
+    if not checkpoint.exists():
+        if allow_legacy and projects:
+            return legacy_resume_stage(projects), projects
+        raise SystemExit("No failed deployment to resume. Start with ./deploy.sh.")
+    data = json.loads(checkpoint.read_text(encoding="utf-8"))
+    for index, stage in enumerate(STAGES):
+        if stage_name(stage) == data["stage"]:
+            return index, projects if list(projects) == data["remainingProjects"] else ()
+    raise SystemExit("The saved deployment stage is no longer configured.")
+
+
+def save_checkpoint(checkpoint, stage, projects):
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=checkpoint.parent,
+                                     delete=False) as temp:
+        json.dump({"stage": stage_name(stage), "remainingProjects": projects}, temp)
+    Path(temp.name).replace(checkpoint)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="show commands without building or connecting")
     parser.add_argument("--github", action="store_true", help="use existing GitHub Packages distributionManagement instead")
     parser.add_argument("--connection-test", action="store_true", help="check private publishing tunnel without publishing")
+    parser.add_argument("-r", "--resume", action="store_true", help="resume the last failed deployment stage")
+    parser.add_argument("-T", "--threads", metavar="COUNT",
+                        help="set Maven reactor threads (default: 8; also accepts, for example, 1C)")
     parser.add_argument("maven_args", nargs=argparse.REMAINDER, help="additional Maven options after --")
     args = parser.parse_args()
     extra = args.maven_args
     if extra and extra[0] == "--":
         extra = extra[1:]
+    threads = []
+    if args.threads is not None:
+        threads = ["-T", args.threads]
+    elif not any(arg == "--threads" or arg.startswith(("-T", "--threads=")) for arg in extra):
+        threads = ["-T", "8"]
     # Do not let caller options replace the chosen repositories, profiles or credentials.
     reserved = ("altdeploymentrepository", "altreleasedeploymentrepository",
                 "altsnapshotdeploymentrepository", "maven.deploy.skip", "central.publishing.skip")
@@ -61,6 +127,11 @@ def main():
         parser.error("deployment routing is controlled by this launcher")
     if args.github and args.connection_test:
         parser.error("--connection-test is for guiced.net only")
+    if args.resume and args.connection_test:
+        parser.error("--resume requires a deployment")
+    destination = "github" if args.github else "guicednet"
+    checkpoint = ROOT / "target" / f"deploy-{destination}-resume.json"
+    start, resume_projects = read_checkpoint(checkpoint, not args.github) if args.resume else (0, ())
     mvn = shutil.which("mvn") or ("mvn.cmd" if os.name == "nt" else "mvn")
     env = os.environ.copy()
     tunnel = None
@@ -106,14 +177,32 @@ def main():
             print("Publishing to maven.guiced.net: snapshots and releases by artifact version", flush=True)
         else:
             print("Publishing to existing GitHub Packages repositories", flush=True)
-        for stage in STAGES:
-            cmd = [mvn, "-B", "-ntp", "clean", "deploy", *stage, "-DskipTests",
+        for index, stage in enumerate(STAGES[start:], start):
+            resuming_reactor = index == start and bool(resume_projects)
+            # Maven 4 adds the remaining projects to its selection. Supplying the
+            # original -pl as well would select the completed projects again.
+            selectors = [stage[0], "-r"] if resuming_reactor else stage
+            cmd = [mvn, "-B", "-ntp", *threads, "clean", "deploy", *selectors, "-DskipTests",
                    "-Dmaven.consumer.pom=false", "-Daether.syncContext.named.factory=noop",
                    "-U", *extra, *routing]
             if args.dry_run:
                 print(shlex.join(cmd))
             else:
-                subprocess.run(cmd, cwd=ROOT, env=env, check=True)
+                before = MAVEN_RESUME.stat().st_mtime_ns if MAVEN_RESUME.exists() else None
+                result = subprocess.run(cmd, cwd=ROOT, env=env)
+                if result.returncode:
+                    projects = ()
+                    if stage[0] != "-f" and MAVEN_RESUME.exists():
+                        if resuming_reactor or MAVEN_RESUME.stat().st_mtime_ns != before:
+                            projects = remaining_projects()
+                    save_checkpoint(checkpoint, stage, projects)
+                    flag = " --github" if args.github else ""
+                    print(f"Deployment failed in {stage_name(stage)}. "
+                          f"Resume with ./deploy.sh{flag} -r and repeat any Maven options.",
+                          flush=True)
+                    return result.returncode
+        if not args.dry_run:
+            checkpoint.unlink(missing_ok=True)
     finally:
         if tunnel is not None:
             tunnel.terminate()
@@ -124,4 +213,4 @@ def main():
                 tunnel.wait()
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

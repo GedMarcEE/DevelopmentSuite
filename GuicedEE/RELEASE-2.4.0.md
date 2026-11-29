@@ -1,8 +1,8 @@
-# GuicedEE 2.4.0 release preparation
+# Guiced 2.4.0 release preparation
 
 The release target is **2.4.0** for the versioner, BOMs, parent, runtime modules,
 shaded services, examples, website, website backend and runtime image, and Guiced
-IntelliJ plugin. JWebMP, ActivityMaster, EntityAssist and MCP consume GuicedEE
+IntelliJ plugin. JWebMP, ActivityMaster, EntityAssist and MCP consume Guiced
 2.4.0 while keeping their own artifact versions.
 
 The release includes the ClassGraph 6.0.0 migration for Java 25, explicit clustering
@@ -57,7 +57,7 @@ Pop-Location
 ```
 
 The plugin compatibility follow-up is version 2.4.1; generated applications still
-use GuicedEE 2.4.0. Its installable ZIP is
+use Guiced 2.4.0. Its installable ZIP is
 `GuicedEE/intellij-plugin/build/distributions/GEEIntelliJPlugin-2.4.1.zip`.
 Run `verifyPlugin` alongside `test buildPlugin` to check the 2025.2 baseline and
 2026.3 EAP build 263.6800.24 before Marketplace upload.
@@ -67,7 +67,7 @@ Run `verifyPlugin` alongside `test buildPlugin` to check the 2025.2 baseline and
 - Release model validation passed with 117 components. The local artifact audit
   passed for 102 binary JARs, their sources and documentation, and 2.4.0 JPMS versions.
 - The 71-module JWebMP, EntityAssist and ActivityMaster consumer reactor installed successfully.
-- The GuicedEE website generated and built its production Angular bundle; the bundle
+- The Guiced website generated and built its production Angular bundle; the bundle
   contains 2.4.0 release content and Maven/Gradle BOM snippets.
 - The website backend installed as 2.4.0 and its jlink configuration validated.
   JWebMP, EntityAssist and ActivityMaster websites and the query guide examples compile.

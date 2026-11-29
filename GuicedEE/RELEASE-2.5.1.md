@@ -1,4 +1,4 @@
-# GuicedEE 2.5.1
+# Guiced 2.5.1
 
 Dependency maintenance release covering 117 Maven Central components: BOMs, parent, runtime modules and JPMS wrappers. Includes the 2026-11-08 dependency refresh, updated third-party build plugins, corrected Hibernate BOM management and Azure Identity Javadoc support. Official Apache Maven plugin versions remain unchanged.
 

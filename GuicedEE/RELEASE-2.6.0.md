@@ -1,10 +1,10 @@
-# GuicedEE 2.6.0
+# Guiced 2.6.0
 
 Status: **Maven Central publication blocked by the organization's monthly release-size limit on 16 November 2026. Nothing was published.** The coordinated 2.6.0 artifacts are built, validated and signed in four batches. Central reports that the grace period ended on 13 November and usage resets on 1 December 2026.
 
 ## Modular SDKs
 
-All coordinates below use group `com.guicedee.modules.services`. Import the GuicedEE BOM to align wrapper versions; Versioner and StandaloneBOM manage upstream versions.
+All coordinates below use group `com.guicedee.modules.services`. Import the Guiced BOM to align wrapper versions; Versioner and StandaloneBOM manage upstream versions.
 
 | Artifact | JPMS module | Prepared upstream version | Purpose |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Kotlin runtime and coroutine wrapper APIs, including Okio, publish Dokka-generat
 
 The release includes `com.guicedee:kotlin`, `com.guicedee:kotlin-mutiny`, and explicit JPMS wrappers for Vert.x Kotlin coroutines and Mutiny Kotlin. The Kotlin runtime supports coroutine lifecycle hooks, context propagation and application-linked jlink packaging.
 
-The GuicedEE BOM also manages `com.guicedee:cdi` and `com.guicedee:native-image`. CDI provides Jakarta annotation integration on the Guice runtime; native-image supplies the GraalVM support module. JVM compatibility tests and a native executable build are distinct checks.
+The Guiced BOM also manages `com.guicedee:cdi` and `com.guicedee:native-image`. CDI provides Jakarta annotation integration on the Guice runtime; native-image supplies the GraalVM support module. JVM compatibility tests and a native executable build are distinct checks.
 
 ## Application-linked benchmarks
 
@@ -62,12 +62,12 @@ The signed, immutable bundles are retained under `target/release-2.6.0/productio
 | Service wrappers | 75 | 300 | Signed; not uploaded |
 | Runtime modules | 36 | 144 | Signed; not uploaded |
 
-Versioner deployment `140215d1-60a8-4645-9d31-0ef348fbdb0d` reached `FAILED` with the response: "Publishing blocked: your organization has reached its monthly release size limit." The same response states that the grace period ended on `2026-11-13` and usage resets on `2026-12-01`. See the [GuicedEE Central usage page](https://central.sonatype.com/publishing/usage?org=guicedee).
+Versioner deployment `140215d1-60a8-4645-9d31-0ef348fbdb0d` reached `FAILED` with the response: "Publishing blocked: your organization has reached its monthly release size limit." The same response states that the grace period ended on `2026-11-13` and usage resets on `2026-12-01`. See the [Guiced Central usage page](https://central.sonatype.com/publishing/usage?org=guicedee).
 
-The publisher stopped before submitting downstream batches. Public POM checks for Versioner, GuicedEE BOM, Kotlin and native-image remained HTTP 404 after the rejection. The immutable `manifest.json`, failed `versioner-deployment.json`, and `publication-blocked.json` preserve the bundles, hashes and response. No successful public-download verification is claimed.
+The publisher stopped before submitting downstream batches. Public POM checks for Versioner, Guiced BOM, Kotlin and native-image remained HTTP 404 after the rejection. The immutable `manifest.json`, failed `versioner-deployment.json`, and `publication-blocked.json` preserve the bundles, hashes and response. No successful public-download verification is claimed.
 
 Resume only once the organization's publishing allowance is available. Preserve the failed receipt when arranging a new submission of the same bundles; never duplicate a deployment that is still validating or publishing. Website deployment and IntelliJ Marketplace publication remain separate operations.
 
 ## Version alignment
 
-GuicedEE Maven coordinates, website examples and badges, and IntelliJ plugin Maven/Gradle templates now target 2.6.0. The IntelliJ plugin version is 2.6.0; its platform build plugin remains unchanged. Historical release entries retain their original versions.
+Guiced Maven coordinates, website examples and badges, and IntelliJ plugin Maven/Gradle templates now target 2.6.0. The IntelliJ plugin version is 2.6.0; its platform build plugin remains unchanged. Historical release entries retain their original versions.

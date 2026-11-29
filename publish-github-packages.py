@@ -1,4 +1,4 @@
-"""Publish a prepared GuicedEE Maven release to the shared GitHub registry."""
+"""Publish a prepared Guiced Maven release to the shared GitHub registry."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -142,7 +142,7 @@ def main():
                                  components):
                 pass
     print(f'Verified {sum(len(components) for _, components in release)} components '
-          f'for GuicedEE {args.version} in GitHub Packages.')
+          f'for Guiced {args.version} in GitHub Packages.')
 
 
 if __name__ == '__main__':

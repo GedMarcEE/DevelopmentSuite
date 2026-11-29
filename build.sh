@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Bootstrap independently before the GuicedEE BOM/parent reactor.
+# Bootstrap independently before the Guiced BOM/parent reactor.
 "$(dirname "$0")/mvnw" -B -ntp -f "$(dirname "$0")/GuicedEE/services/Maven/flatten-maven-plugin/pom.xml" install -DskipTests -Dmaven.javadoc.skip=true || exit $?
 
 "$(dirname "$0")/mvnw" source:jar install \

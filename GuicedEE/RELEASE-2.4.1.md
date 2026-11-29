@@ -1,4 +1,4 @@
-# GuicedEE 2.4.1
+# Guiced 2.4.1
 
 Maintenance release for Jackson 3 applications on Java 25.
 
@@ -25,7 +25,7 @@ See [the Hazelcast migration inventory](services/JCache/hazelcast/README.md).
 
 Versioner, BOMs, parent, runtime modules and shaded services use 2.4.1 together.
 JWebMP, ActivityMaster and EntityAssist retain their own versions and consume the
-updated GuicedEE parent/BOM. Examples, current documentation, website catalog,
+updated Guiced parent/BOM. Examples, current documentation, website catalog,
 Maven/Gradle application downloads and IntelliJ generation templates target 2.4.1.
 Historical release notes retain their original versions. The IntelliJ plugin retains
 its independent 2.4.1 version and updates its generated platform target.

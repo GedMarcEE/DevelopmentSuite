@@ -28,7 +28,7 @@
 #
 # NOTE ON VERSIONS
 # ----------------
-# The backend and its jlink image use the active GuicedEE snapshot version.
+# The backend and its jlink image use the active Guiced snapshot version.
 # Install the snapshot reactor and backend before packaging the runtime image.
 
 set -euo pipefail

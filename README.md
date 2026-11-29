@@ -19,7 +19,7 @@ Built on [Vert.x](https://vertx.io/) · [Google Guice](https://github.com/google
 
 ## 📦 Installation
 
-For the coordinated GuicedEE **2.4.1** release, follow the
+For the coordinated Guiced **2.4.1** release, follow the
 [release verification and publication guide](GuicedEE/RELEASE-2.4.1.md).
 
 DevSuite is a multi-module Maven reactor project. Clone and build the entire suite or work with individual profiles:
@@ -35,10 +35,10 @@ mvn clean install
 DevSuite organizes modules into several Maven profiles for targeted builds:
 
 ```bash
-# Build GuicedEE core modules
+# Build Guiced core modules
 mvn clean install -P guicedee
 
-# Build GuicedEE services
+# Build Guiced services
 mvn clean install -P services
 
 # Build JWebMP modules
@@ -220,7 +220,7 @@ mvn clean install
 4. Or build specific profiles:
 
 ```bash
-# GuicedEE framework only
+# Guiced framework only
 mvn clean install -P guicedee
 
 # JWebMP with plugins
@@ -234,7 +234,7 @@ mvn clean install -P activitymaster
 
 See individual component READMEs for specific quickstart guides:
 
-- **GuicedEE**: `GuicedEE/README.md`
+- **Guiced**: `GuicedEE/README.md`
 - **JWebMP**: `JWebMP/README.md`
 - **EntityAssist**: `EntityAssist/EntityAssist/README.md`
 - **ActivityMaster**: `ActivityMaster/README.md`
@@ -243,7 +243,7 @@ See individual component READMEs for specific quickstart guides:
 
 DevSuite uses Maven profiles to organize builds. Each profile compiles a specific subset of modules:
 
-### GuicedEE Profile (`-P guicedee`)
+### Guiced Profile (`-P guicedee`)
 
 Core reactive framework modules including dependency injection, Vert.x runtime, persistence, web services, REST, WebSockets, configuration, metrics, health, telemetry, and observability.
 
@@ -317,7 +317,7 @@ module com.myapp {
 
 ## 🔌 Key Components
 
-### GuicedEE Framework
+### Guiced Framework
 
 Reactive backend framework built on Vert.x 5 and Guice 7. Provides dependency injection, persistence, web services, REST APIs, WebSockets, configuration, metrics, health checks, and telemetry.
 
@@ -391,13 +391,13 @@ public class IntegrationTest {
 
 For details on the latest reactive messaging behavior (per-address consumer verticles and publisher-side throttling without message loss), see:
 
-- **GuicedEE Vert.x module documentation**: `GuicedEE/vertx/README.md`
+- **Guiced Vert.x module documentation**: `GuicedEE/vertx/README.md`
 
 ## 📚 Documentation
 
 ### Component Documentation
 
-- **GuicedEE**: [`GuicedEE/README.md`](GuicedEE/README.md)
+- **Guiced**: [`GuicedEE/README.md`](GuicedEE/README.md)
 - **JWebMP**: [`JWebMP/README.md`](JWebMP/README.md)
 - **EntityAssist**: [`EntityAssist/EntityAssist/README.md`](EntityAssist/EntityAssist/README.md)
 - **ActivityMaster**: [`ActivityMaster/README.md`](ActivityMaster/README.md)
@@ -412,7 +412,7 @@ For details on the latest reactive messaging behavior (per-address consumer vert
 
 ### AI Skills
 
-DevSuite ships with domain-specific AI skills installed into the user agent directory (`~/.agents/skills/`). Skills are automatically discovered by compatible AI agents (Copilot, Codex, Cursor, Junie, Claude, Roo) and provide specialized knowledge for GuicedEE, JWebMP, EntityAssist, and ActivityMaster development.
+DevSuite ships with domain-specific AI skills installed into the user agent directory (`~/.agents/skills/`). Skills are automatically discovered by compatible AI agents (Copilot, Codex, Cursor, Junie, Claude, Roo) and provide specialized knowledge for Guiced, JWebMP, EntityAssist, and ActivityMaster development.
 
 Available skills cover: dependency injection, Vert.x integration, persistence, REST, WebSockets, RabbitMQ, config, metrics, health, telemetry, OpenAPI, CDI, web server setup, REST client, SOAP web services, serial port connectivity, authentication/authorization, and module scaffolding/installation.
 
@@ -436,15 +436,15 @@ DevSuite includes helper scripts for common operations:
 .\deploy.ps1
 ```
 
-### GuicedEE snapshots on GitHub Packages
+### Guiced snapshots on GitHub Packages
 
-The active development line is `2.7.0-SNAPSHOT`. Consumers import `guiced.net:bom:2.7.0-SNAPSHOT` and select modules such as `guiced.net:inject` and `guiced.net:telemetry`. Enable snapshots for `https://maven.guiced.net/snapshots/` or for `https://maven.pkg.github.com/guicedee/packages`. GitHub Packages uses Maven server `github` and a package-read token. Builds that inherit GuicedEE's parent also resolve `guiced.net.maven:flatten-maven-plugin` through GitHub Packages.
+The active development line is `2.7.0-SNAPSHOT`. Consumers import `guiced.net:bom:2.7.0-SNAPSHOT` and select modules such as `guiced.net:inject` and `guiced.net:telemetry`. Enable snapshots for `https://maven.guiced.net/snapshots/` or for `https://maven.pkg.github.com/guicedee/packages`. GitHub Packages uses Maven server `github` and a package-read token. Builds that inherit Guiced's parent also resolve `guiced.net.maven:flatten-maven-plugin` through GitHub Packages.
 
-Run **Actions → Batch Central Publishing** with `centralRelease` off to publish snapshots. The workflow publishes the flatten plugin before Versioner and the GuicedEE reactor, then builds downstream projects with the new BOM. Publish the GuicedEE and JWebMP snapshots before running the website deployment workflows. The GuicedEE site reads both registries using its existing package credentials.
+Run **Actions → Batch Central Publishing** with `centralRelease` off to publish snapshots. The workflow publishes the flatten plugin before Versioner and the Guiced reactor, then builds downstream projects with the new BOM. Publish the Guiced and JWebMP snapshots before running the website deployment workflows. The Guiced site reads both registries using its existing package credentials.
 
 The reusable publication workflows can also publish modular artifacts to `guiced.net` when their optional publisher secret is configured. The flatten plugin is distributed through GitHub Packages because the public registry requires an explicit module descriptor on binary JARs.
 
-On a host with the configured `mvn-guicednet` publisher, install the flatten plugin locally first. To publish the GuicedEE platform reactor to the public snapshot repository, run:
+On a host with the configured `mvn-guicednet` publisher, install the flatten plugin locally first. To publish the Guiced platform reactor to the public snapshot repository, run:
 
 ```bash
 ./mvnw -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml -DskipTests install
@@ -452,7 +452,7 @@ projects=$(python3 publish-guicedee-release.py inventory | python3 -c 'import js
 mvn-guicednet -P'?guicedee-boms,?services,?guicedee,?guicedee-native' -pl "$projects,!GuicedEE/kotlin/examples/basic" -DskipTests
 ```
 
-### Publish a GuicedEE release to GitHub Packages
+### Publish a Guiced release to GitHub Packages
 
 Use Python 3.11+, Maven 4, and the manifest from the prepared release. The
 publisher uploads the POMs, binaries, sources, and Javadoc to
@@ -469,7 +469,7 @@ variables for both values.
 python publish-github-packages.py 2.6.0 target/release-2.6.0/production/manifest.json
 ```
 
-For a new release, build and install the GuicedEE release reactor with its
+For a new release, build and install the Guiced release reactor with its
 sources and Javadoc. Then run `python publish-guicedee-release.py prepare --version VERSION`
 with the release signing key available and `MAVEN_GPG_PASSPHRASE` set. Use the
 resulting `target/release-VERSION/production/manifest.json` with the publisher.

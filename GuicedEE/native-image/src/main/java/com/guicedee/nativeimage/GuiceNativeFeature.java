@@ -22,7 +22,7 @@ public final class GuiceNativeFeature implements Feature {
         }
         if (providers == 0) throw new IllegalStateException("No GuiceNativeConfiguration providers found. Register build metadata using JPMS provides and META-INF/services.");
         ImageSingletons.add(PreparedEnhancers.class, registry);
-        System.out.println("GuicedEE native: " + providers + " metadata providers, " + registry.builders.size()
+        System.out.println("Guiced native: " + providers + " metadata providers, " + registry.builders.size()
                 + " intercepted classes prepared, " + registry.typesWithoutMemberInjection.size() + " types proven to have no member injection.");
     }
 }

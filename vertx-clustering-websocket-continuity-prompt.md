@@ -8,7 +8,7 @@ See the execution handoff at the end and `C:\Java\ne1-world\web\core\docs\cluste
 ## Task and operating constraint
 
 Implement the full Vert.x clustering and WebSocket scaling work across
-**GuicedEE, JWebMP, and NE1.World Core**, continuing the 4 October 2026 review.
+**Guiced, JWebMP, and NE1.World Core**, continuing the 4 October 2026 review.
 This is an end-to-end implementation task: change the framework sources, install
 the resulting libraries locally, integrate them into Core, regenerate affected
 browser code, and complete regression and multi-replica validation. Preserve the
@@ -63,7 +63,7 @@ separate from completing and proving the local implementation.
 These are source/dependency findings, not proof from a running multi-node Core.
 
 1. Core's resolved Maven dependency tree used Vert.x/STOMP **5.2.0** and had no
-   GuicedEE Hazelcast or Vert.x Hazelcast cluster manager. No Core cluster
+   Guiced Hazelcast or Vert.x Hazelcast cluster manager. No Core cluster
    configurator was found. The reviewed runtime therefore builds a local bus.
 2. `VertXPreStartup` enables `buildClustered()` when a discovered
    `VertxConfigurator` implements `ClusterVertxConfigurator`.
@@ -83,7 +83,7 @@ These are source/dependency findings, not proof from a running multi-node Core.
 6. JWebMP's bound `IGuicedWebSocket` implementation publishes to
    `/toStomp/<group>`. The STOMP bridge uses normal event-bus consumers for these
    subscriptions, providing a route to sockets on other nodes once clustered.
-7. Raw GuicedEE `GuicedWebSocket.broadcastMessage()` falls back to writing to a
+7. Raw Guiced `GuicedWebSocket.broadcastMessage()` falls back to writing to a
    JVM-local socket list. Group event-bus listeners exist, but this fallback
    broadcast does not use them. Do not assume it shares JWebMP STOMP semantics.
 8. Core `LobbySubscriptions` issues opaque tickets into a local `HashMap`.
@@ -98,7 +98,7 @@ These are source/dependency findings, not proof from a running multi-node Core.
     restoration, new STOMP session IDs, and clearing secure capabilities on
     reconnect. Lobby code obtains fresh capabilities and renews leases.
 
-The installed source JARs for GuicedEE `vertx:2.3.0` and JWebMP
+The installed source JARs for Guiced `vertx:2.3.0` and JWebMP
 `angular:2.0.3-SNAPSHOT` matched the reviewed checkout files after newline
 normalization. Verify effective dependencies again; that observation can drift.
 
@@ -182,7 +182,7 @@ Namespace shared addresses where necessary to prevent unrelated service roles
 from consuming each other's commands. Preserve per-message authorization and
 recipient isolation; cluster membership is not user authority.
 
-Implement cluster-capable raw GuicedEE group broadcasting and necessary cleanup
+Implement cluster-capable raw Guiced group broadcasting and necessary cleanup
 in the owning framework. Preserve one delivery per local recipient and verify
 membership removal, closed sockets, and consumer cleanup. Revalidate the finding
 first; if it has already been corrected, prove the existing implementation passes
@@ -253,7 +253,7 @@ proof visible rather than treating compilation as acceptance.
 
 All of the following are required:
 
-1. **GuicedEE:** cluster activation/configuration and lifecycle ownership are
+1. **Guiced:** cluster activation/configuration and lifecycle ownership are
    implemented correctly; raw WebSocket groups deliver across nodes with bounded
    resources and correct cleanup. Relevant framework regression tests pass.
 2. **JWebMP:** STOMP commands execute once on the intended handler; outbound
@@ -312,7 +312,7 @@ Primary references (check the resolved Vert.x version when implementing):
 
 | Definition-of-done item | Verified result |
 | --- | --- |
-| 1. GuicedEE | Complete: explicit cluster activation, configuration before Vert.x, composed options/metrics, owned member/cache reuse, startup rollback/readiness, ordered shutdown; cross-node raw groups and bounded socket cleanup |
+| 1. Guiced | Complete: explicit cluster activation, configuration before Vert.x, composed options/metrics, owned member/cache reuse, startup rollback/readiness, ordered shutdown; cross-node raw groups and bounded socket cleanup |
 | 2. JWebMP | Complete: browser commands request an owner-local consumer; notifications retain publish semantics; private replies/storage write only their originating connection; bounded STOMP writes/offline queue; Java-generated services rebuilt and exercised |
 | 3. NE1 Core | Complete: dependency/JPMS/classpath SPI adoption, disabled-by-default configuration, quorum readiness and atomic shared single-use lobby leases; live sockets and authorization stay on their accepting node; canonical data remains read-only |
 | 4. Local integration | Complete: nine updated framework JARs installed in dependency order and SHA-256 matched against Core's tested module path; assembled public/private, shell, authentication, App Place and lobby regressions pass; packaged Core JAR exercised in separate JVMs |
@@ -360,7 +360,7 @@ Both transports must be reachable. Single-instance mode needs no peer discovery;
 the checked-in single-instance example sets `VERTX_CLUSTER_ENABLED=false`.
 No private environment file was changed or activated.
 
-Changed repositories are GuicedEE inject, vertx, web, metrics, hazelcast,
+Changed repositories are Guiced inject, vertx, web, metrics, hazelcast,
 websockets and services (`JCache/hazelcast`), JWebMP angular and tsclient, NE1
 Core, and this DevSuite prompt/workflow. Core `docs/clustering.md` lists the
 individual source owners/files. The existing lobby-web generator produces its

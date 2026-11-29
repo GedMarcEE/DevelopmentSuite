@@ -63,6 +63,8 @@ The pre-existing untracked `.idea/jsonSchemas.xml` stays local. The default bran
 
 The website's project generator and copyable build examples share the same Maven and Gradle configuration. IntelliJ generates the same public `https://maven.guiced.net/releases/` and `https://maven.guiced.net/snapshots/` endpoints with distinct version policies. Both keep authenticated GitHub Packages as a fallback and import `guiced.net:bom:2.7.0-SNAPSHOT`. The site publishes the repository guidance through `llms.txt`, `llms-full.txt`, and the developer reference.
 
+The Maven version property is now `guiced.version`. Use `-Dguiced.version=<version>` for command-line overrides.
+
 ## Guiced website snapshot deployment
 
 - Website `master` includes the `2.7.0-SNAPSHOT` header details and BOM link, the styled native-image setup dialog, and the public Guiced Maven repositories for CI plugin resolution. These changes are in `d550bc4` and `795b04f`.

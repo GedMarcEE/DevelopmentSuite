@@ -12,7 +12,9 @@ import org.graalvm.nativeimage.hosted.RuntimeReflection;
 public final class GuiceNativeRegistration {
     private final PreparedEnhancers registry;
 
-    GuiceNativeRegistration(PreparedEnhancers registry) { this.registry = registry; }
+    GuiceNativeRegistration(PreparedEnhancers registry) {
+        this.registry = registry;
+    }
 
     /**
      * Inspect immutable class metadata without creating instances. Guice inspects objects bound
@@ -46,17 +48,17 @@ public final class GuiceNativeRegistration {
         if (bits.isEmpty()) throw new IllegalArgumentException("No intercepted methods selected for " + type.getName());
         var enhancer = builder.buildEnhancer(bits);
         Map<String, BiFunction<Object, Object[], Object>> invokers = new HashMap<>();
-        for (var constructor : type.getDeclaredConstructors()) if (ClassBuilding.canEnhance(constructor)) {
-            String signature = ClassBuilding.signature(constructor);
-            invokers.put(signature, enhancer.apply(signature));
-        }
+        for (var constructor : type.getDeclaredConstructors())
+            if (ClassBuilding.canEnhance(constructor)) {
+                String signature = ClassBuilding.signature(constructor);
+                invokers.put(signature, enhancer.apply(signature));
+            }
         for (int i = bits.nextSetBit(0); i >= 0; i = bits.nextSetBit(i + 1)) {
             RuntimeReflection.register(methods[i]);
             String signature = ClassBuilding.signature(methods[i]);
             invokers.put(signature, enhancer.apply(signature));
         }
-        var prepared = registry.builders.computeIfAbsent(type,
-                key -> new PreparedEnhancers.Builder(key, methods));
+        var prepared = registry.builders.computeIfAbsent(type, key -> new PreparedEnhancers.Builder(key, methods));
         prepared.enhancers.put((BitSet) bits.clone(), Map.copyOf(invokers));
     }
 }

@@ -36,8 +36,7 @@ import java.util.concurrent.TimeUnit;
         // (test is a superset that includes compile and runtime). This avoids missing
         // classes when users request test/compile/runtime scopes.
         requiresDependencyResolution = ResolutionScope.TEST,
-        requiresProject = true
-)
+        requiresProject = true)
 public class AngularTypeScriptMojo extends AbstractMojo {
     @Parameter(property = "jwebmp.angular.skip", defaultValue = "false")
     private boolean skip;
@@ -270,10 +269,11 @@ public class AngularTypeScriptMojo extends AbstractMojo {
                     }
                 } catch (NoClassDefFoundError e) {
                     throw new MojoExecutionException(
-                            "Failed to load a required class while building Angular TypeScript for app: " + app.getClass().getName()
-                            + ". Missing class: " + e.getMessage()
-                            + ". This usually means a dependency (e.g. log4j-api for @Log4j2) is not on the resolved classpath."
-                            + " Try setting jwebmp.angular.classpathScope=compile or adding the missing dependency to this project.",
+                            "Failed to load a required class while building Angular TypeScript for app: "
+                                    + app.getClass().getName()
+                                    + ". Missing class: " + e.getMessage()
+                                    + ". This usually means a dependency (e.g. log4j-api for @Log4j2) is not on the resolved classpath."
+                                    + " Try setting jwebmp.angular.classpathScope=compile or adding the missing dependency to this project.",
                             e);
                 }
             }
@@ -293,7 +293,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         if (scope == ClasspathScope.PACKAGED) {
             File packaged = resolvePackagedArtifact();
             if (packaged == null || !packaged.isFile()) {
-                throw new MojoExecutionException("Packaged artifact not found. Run this goal in the package phase or set jwebmp.angular.classpathScope=runtime/compile/test.");
+                throw new MojoExecutionException(
+                        "Packaged artifact not found. Run this goal in the package phase or set jwebmp.angular.classpathScope=runtime/compile/test.");
             }
             urls.add(packaged.toURI().toURL());
             addClasspathElements(urls, runtimeClasspathElements);
@@ -357,7 +358,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         // during Configuration.resolve(). A flat URLClassLoader with parent-first delegation
         // handles this correctly: the parent classloader provides the shared classes without
         // needing JPMS module resolution.
-        getLog().info("Using flat classpath URLClassLoader for Angular TypeScript build (" + urls.size() + " project-only entries, " + removed + " shared with plugin)");
+        getLog().info("Using flat classpath URLClassLoader for Angular TypeScript build (" + urls.size()
+                + " project-only entries, " + removed + " shared with plugin)");
         return new URLClassLoader(urls.toArray(new URL[0]), pluginClassLoader);
     }
 
@@ -431,7 +433,9 @@ public class AngularTypeScriptMojo extends AbstractMojo {
             return;
         }
 
-        String defaultDirectory = project != null && project.getBuild() != null ? project.getBuild().getDirectory() : null;
+        String defaultDirectory = project != null && project.getBuild() != null
+                ? project.getBuild().getDirectory()
+                : null;
         String resolvedDefault = resolveOutputDirectory(defaultDirectory);
         if (resolvedDefault != null) {
             setOutputDirectoryProperty(resolvedDefault, "defaulted");
@@ -479,8 +483,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
                     Path relative = resourceDir.relativize(source);
                     Path target = outputDir.resolve(relative);
                     try {
-                        if (!Files.exists(target) ||
-                            Files.getLastModifiedTime(source).compareTo(Files.getLastModifiedTime(target)) > 0) {
+                        if (!Files.exists(target)
+                                || Files.getLastModifiedTime(source).compareTo(Files.getLastModifiedTime(target)) > 0) {
                             Files.createDirectories(target.getParent());
                             Files.copy(source, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                             synced[0]++;
@@ -513,8 +517,7 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         if (classpathScope == null || classpathScope.isBlank()) {
             return ClasspathScope.RUNTIME;
         }
-        String normalized = classpathScope.trim()
-                                          .toLowerCase();
+        String normalized = classpathScope.trim().toLowerCase();
         if ("compile".equals(normalized)) {
             return ClasspathScope.COMPILE;
         }
@@ -554,7 +557,9 @@ public class AngularTypeScriptMojo extends AbstractMojo {
     }
 
     private File resolvePackagedArtifact() {
-        if (project != null && project.getArtifact() != null && project.getArtifact().getFile() != null) {
+        if (project != null
+                && project.getArtifact() != null
+                && project.getArtifact().getFile() != null) {
             File artifactFile = project.getArtifact().getFile();
             if (artifactFile.isFile()) {
                 return artifactFile;
@@ -634,15 +639,15 @@ public class AngularTypeScriptMojo extends AbstractMojo {
      * at that location it is left untouched.</p>
      */
     private void buildDockerImage(INgApp<?> app) throws MojoExecutionException {
-        File appDir = com.jwebmp.core.base.angular.client.AppUtils
-                .getAppPath((Class<? extends INgApp<?>>) app.getClass());
+        File appDir =
+                com.jwebmp.core.base.angular.client.AppUtils.getAppPath((Class<? extends INgApp<?>>) app.getClass());
 
         // Verify build output exists
         File distDir = resolveAngularBrowserDistDir(appDir);
         if (!distDir.isDirectory()) {
             throw new MojoExecutionException(
-                    "Angular build output not found under " + new File(appDir, "dist").getAbsolutePath() +
-                    ". Ensure buildAngular is enabled and the Angular build completed successfully.");
+                    "Angular build output not found under " + new File(appDir, "dist").getAbsolutePath()
+                            + ". Ensure buildAngular is enabled and the Angular build completed successfully.");
         }
         getLog().info("Using Angular browser output: " + distDir.getAbsolutePath());
 
@@ -676,7 +681,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
 
         int exitCode = runProcess(command, appDir);
         if (exitCode != 0) {
-            throw new MojoExecutionException("Docker build failed with exit code " + exitCode + " for image: " + imageName);
+            throw new MojoExecutionException(
+                    "Docker build failed with exit code " + exitCode + " for image: " + imageName);
         }
         getLog().info("Docker image built successfully: " + imageName);
     }
@@ -697,7 +703,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
                 getLog().info("Using custom Dockerfile: " + custom.getAbsolutePath());
                 return custom;
             }
-            getLog().warn("Configured dockerfilePath does not exist: " + custom.getAbsolutePath() + "; generating default Dockerfile.");
+            getLog().warn("Configured dockerfilePath does not exist: " + custom.getAbsolutePath()
+                    + "; generating default Dockerfile.");
         }
 
         // Generate default Dockerfile
@@ -763,13 +770,14 @@ public class AngularTypeScriptMojo extends AbstractMojo {
 
         if (distRoot.isDirectory()) {
             try (var paths = Files.walk(distRoot.toPath(), 4)) {
-                return paths
-                        .filter(path -> path.getFileName() != null && "index.html".equals(path.getFileName().toString()))
+                return paths.filter(path -> path.getFileName() != null
+                                && "index.html".equals(path.getFileName().toString()))
                         .map(path -> path.getParent().toFile())
                         .findFirst()
                         .orElse(candidates.get(0));
             } catch (IOException e) {
-                getLog().warn("Unable to scan Angular dist output under " + distRoot.getAbsolutePath() + ": " + e.getMessage());
+                getLog().warn("Unable to scan Angular dist output under " + distRoot.getAbsolutePath() + ": "
+                        + e.getMessage());
             }
         }
         return candidates.get(0);
@@ -782,8 +790,7 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         }
         try {
             String json = Files.readString(angularJson.toPath(), StandardCharsets.UTF_8);
-            java.util.regex.Matcher matcher = java.util.regex.Pattern
-                    .compile("\"outputPath\"\\s*:\\s*\"([^\"]+)\"")
+            java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\"outputPath\"\\s*:\\s*\"([^\"]+)\"")
                     .matcher(json);
             if (matcher.find()) {
                 return matcher.group(1);
@@ -800,7 +807,9 @@ public class AngularTypeScriptMojo extends AbstractMojo {
 
     private String toDockerCopyPath(File appDir, File distDir) {
         try {
-            Path relative = appDir.toPath().toAbsolutePath().normalize()
+            Path relative = appDir.toPath()
+                    .toAbsolutePath()
+                    .normalize()
                     .relativize(distDir.toPath().toAbsolutePath().normalize());
             return relative.toString().replace(File.separatorChar, '/');
         } catch (IllegalArgumentException e) {
@@ -855,9 +864,15 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         if (nginxLetsEncrypt) {
             sb.append("COPY docker-entrypoint.sh /docker-entrypoint.sh\n");
             sb.append("RUN chmod +x /docker-entrypoint.sh\n\n");
-            sb.append("ENV LETSENCRYPT_DOMAINS=\"").append(String.join(" ", resolveLetsEncryptDomains())).append("\"\n");
-            sb.append("ENV LETSENCRYPT_EMAIL=\"").append(nginxLetsEncryptEmail == null ? "" : nginxLetsEncryptEmail).append("\"\n");
-            sb.append("ENV LETSENCRYPT_STAGING=\"").append(nginxLetsEncryptStaging).append("\"\n\n");
+            sb.append("ENV LETSENCRYPT_DOMAINS=\"")
+                    .append(String.join(" ", resolveLetsEncryptDomains()))
+                    .append("\"\n");
+            sb.append("ENV LETSENCRYPT_EMAIL=\"")
+                    .append(nginxLetsEncryptEmail == null ? "" : nginxLetsEncryptEmail)
+                    .append("\"\n");
+            sb.append("ENV LETSENCRYPT_STAGING=\"")
+                    .append(nginxLetsEncryptStaging)
+                    .append("\"\n\n");
         }
         if (nginxHttps || nginxLetsEncrypt) {
             sb.append("EXPOSE ").append(nginxHttpPort).append(" 443\n\n");
@@ -887,7 +902,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
                 getLog().info("Using custom nginx config: " + custom.getAbsolutePath());
                 return Files.readString(custom.toPath(), StandardCharsets.UTF_8);
             }
-            getLog().warn("Configured nginxConfigFile does not exist: " + custom.getAbsolutePath() + "; generating default nginx.conf.");
+            getLog().warn("Configured nginxConfigFile does not exist: " + custom.getAbsolutePath()
+                    + "; generating default nginx.conf.");
         }
         return generateNginxConf();
     }
@@ -992,8 +1008,10 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         sb.append("  rm -rf \"/etc/letsencrypt/live/$PRIMARY_DOMAIN\"\n");
         sb.append("fi\n\n");
         sb.append("if [ ! -f \"$CERT_PATH\" ] || [ ! -f \"$KEY_PATH\" ]; then\n");
-        sb.append("  if ! sh -c \"certbot certonly --standalone --non-interactive --agree-tos $(certbot_email_args) $(certbot_staging_args) $(certbot_domain_args)\"; then\n");
-        sb.append("    echo \"Let's Encrypt certificate request failed; using a temporary self-signed certificate.\" >&2\n");
+        sb.append(
+                "  if ! sh -c \"certbot certonly --standalone --non-interactive --agree-tos $(certbot_email_args) $(certbot_staging_args) $(certbot_domain_args)\"; then\n");
+        sb.append(
+                "    echo \"Let's Encrypt certificate request failed; using a temporary self-signed certificate.\" >&2\n");
         sb.append("    create_self_signed_fallback\n");
         sb.append("  fi\n");
         sb.append("fi\n\n");
@@ -1042,7 +1060,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
             addLetsEncryptDomains(domains, nginxServerName);
         }
         if (domains.isEmpty()) {
-            throw new IllegalStateException("nginxLetsEncrypt requires at least one real domain via nginxLetsEncryptDomains or nginxServerName.");
+            throw new IllegalStateException(
+                    "nginxLetsEncrypt requires at least one real domain via nginxLetsEncryptDomains or nginxServerName.");
         }
         return domains;
     }
@@ -1084,7 +1103,8 @@ public class AngularTypeScriptMojo extends AbstractMojo {
         sb.append("        add_header Expires \"0\" always;\n");
         sb.append("    }\n\n");
         sb.append("    # Cache static assets aggressively\n");
-        sb.append("    location ~* \\.(js|mjs|css|map|json|txt|xml|png|jpg|jpeg|gif|webp|avif|ico|svg|woff|woff2|ttf|eot|otf)$ {\n");
+        sb.append(
+                "    location ~* \\.(js|mjs|css|map|json|txt|xml|png|jpg|jpeg|gif|webp|avif|ico|svg|woff|woff2|ttf|eot|otf)$ {\n");
         sb.append("        expires 1y;\n");
         sb.append("        add_header Cache-Control \"public, max-age=31536000, immutable\" always;\n");
         sb.append("    }\n\n");
@@ -1124,8 +1144,7 @@ public class AngularTypeScriptMojo extends AbstractMojo {
      */
     private int runProcess(List<String> command, File workingDirectory) {
         try {
-            ProcessBuilder pb = new ProcessBuilder(command)
-                    .directory(workingDirectory);
+            ProcessBuilder pb = new ProcessBuilder(command).directory(workingDirectory);
             pb.environment().putAll(System.getenv());
             getLog().info("Running command in " + workingDirectory.getAbsolutePath() + ": " + command);
             Process process = pb.start();
@@ -1149,20 +1168,23 @@ public class AngularTypeScriptMojo extends AbstractMojo {
     }
 
     private Thread streamProcessOutput(InputStream stream, boolean error) {
-        Thread thread = new Thread(() -> {
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (error) {
-                        getLog().error(line);
-                    } else {
-                        getLog().info(line);
+        Thread thread = new Thread(
+                () -> {
+                    try (BufferedReader reader =
+                            new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            if (error) {
+                                getLog().error(line);
+                            } else {
+                                getLog().info(line);
+                            }
+                        }
+                    } catch (IOException e) {
+                        getLog().debug("Unable to read process output: " + e.getMessage());
                     }
-                }
-            } catch (IOException e) {
-                getLog().debug("Unable to read process output: " + e.getMessage());
-            }
-        }, error ? "jwebmp-angular-process-stderr" : "jwebmp-angular-process-stdout");
+                },
+                error ? "jwebmp-angular-process-stderr" : "jwebmp-angular-process-stdout");
         thread.setDaemon(true);
         thread.start();
         return thread;

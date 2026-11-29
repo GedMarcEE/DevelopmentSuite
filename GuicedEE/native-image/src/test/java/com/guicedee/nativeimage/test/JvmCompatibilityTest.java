@@ -9,22 +9,33 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class JvmCompatibilityTest {
-    @Singleton public static class Dependency { }
+    @Singleton
+    public static class Dependency {}
+
     public static class Service {
-        @Inject Dependency dependency;
-        public String call() { return "runtime"; }
+        @Inject
+        Dependency dependency;
+
+        public String call() {
+            return "runtime";
+        }
     }
 
-    @Test void optionalNativeLibraryPreservesNormalJvmInjectionAndInterception() {
+    @Test
+    void optionalNativeLibraryPreservesNormalJvmInjectionAndInterception() {
         var calls = new AtomicInteger();
         var injector = Guice.createInjector(new AbstractModule() {
-            @Override protected void configure() {
-                bindInterceptor(Matchers.subclassesOf(Service.class),
+            @Override
+            protected void configure() {
+                bindInterceptor(
+                        Matchers.subclassesOf(Service.class),
                         new com.google.inject.matcher.AbstractMatcher<>() {
-                            @Override public boolean matches(java.lang.reflect.Method method) {
+                            @Override
+                            public boolean matches(java.lang.reflect.Method method) {
                                 return method.getName().equals("call");
                             }
-                        }, invocation -> {
+                        },
+                        invocation -> {
                             calls.incrementAndGet();
                             return "intercepted:" + invocation.proceed();
                         });
@@ -36,10 +47,13 @@ class JvmCompatibilityTest {
         assertSame(injector.getInstance(Dependency.class), service.dependency);
     }
 
-    @Test void hostedSdkRemainsOptionalAndGuiceHasNoNativeImageDependency() {
+    @Test
+    void hostedSdkRemainsOptionalAndGuiceHasNoNativeImageDependency() {
         var support = GuiceNativeConfiguration.class.getModule().getDescriptor();
-        var sdk = support.requires().stream().filter(requirement -> requirement.name().equals("org.graalvm.nativeimage"))
-                .findFirst().orElseThrow();
+        var sdk = support.requires().stream()
+                .filter(requirement -> requirement.name().equals("org.graalvm.nativeimage"))
+                .findFirst()
+                .orElseThrow();
         assertTrue(sdk.modifiers().contains(ModuleDescriptor.Requires.Modifier.STATIC));
         assertTrue(Guice.class.getModule().getDescriptor().requires().stream()
                 .noneMatch(requirement -> requirement.name().startsWith("org.graalvm")

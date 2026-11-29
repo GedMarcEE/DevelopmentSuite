@@ -13,11 +13,14 @@ import org.graalvm.nativeimage.ImageSingletons;
 
 @TargetClass(InjectionPoint.class)
 final class InjectionPointSubstitutions {
-    @Alias private static native Set<InjectionPoint> getInjectionPoints(TypeLiteral<?> type, boolean statics, Errors errors);
+    @Alias
+    private static native Set<InjectionPoint> getInjectionPoints(TypeLiteral<?> type, boolean statics, Errors errors);
 
     @Substitute
     public static Set<InjectionPoint> forInstanceMethodsAndFields(TypeLiteral<?> type) {
-        if (ImageSingletons.lookup(PreparedEnhancers.class).typesWithoutMemberInjection.contains(type.getRawType())) {
+        if (ImageSingletons.lookup(PreparedEnhancers.class)
+                .typesWithoutMemberInjection
+                .contains(type.getRawType())) {
             // An absence of annotated members does not depend on generic type arguments.
             return Collections.emptySet();
         }

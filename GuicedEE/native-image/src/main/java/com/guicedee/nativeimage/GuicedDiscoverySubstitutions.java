@@ -11,20 +11,26 @@ final class GuicedDiscoverySubstitutions {
     @Substitute
     private void loadScanner() {
         if (!NativeDiscoveryMode.mode().equals("spi")) {
-            throw new IllegalStateException("Native Guiced requires GUICEDEE_DISCOVERY_MODE=spi and IGuiceDiscovery providers; runtime classpath scanning is unavailable");
+            throw new IllegalStateException(
+                    "Native Guiced requires GUICEDEE_DISCOVERY_MODE=spi and IGuiceDiscovery providers; runtime classpath scanning is unavailable");
         }
     }
 }
 
 @TargetClass(className = "com.guicedee.client.utils.Discovery", onlyWith = GuicedCorePresent.class)
 final class NativeDiscoveryMode {
-    @Alias static native String mode();
+    @Alias
+    static native String mode();
 }
 
 final class GuicedCorePresent implements BooleanSupplier {
-    @Override public boolean getAsBoolean() {
+    @Override
+    public boolean getAsBoolean() {
         try {
-            Class.forName("com.guicedee.guicedinjection.GuiceContext", false, getClass().getClassLoader());
+            Class.forName(
+                    "com.guicedee.guicedinjection.GuiceContext",
+                    false,
+                    getClass().getClassLoader());
             return true;
         } catch (ClassNotFoundException absent) {
             return false;

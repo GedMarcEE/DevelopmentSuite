@@ -14,14 +14,24 @@ final class PreparedEnhancers {
         final Method[] methods;
         final Map<BitSet, Map<String, BiFunction<Object, Object[], Object>>> enhancers = new HashMap<>();
 
-        Builder(Class<?> type, Method[] methods) { this.type = type; this.methods = methods; }
-        @Override public Method[] getEnhanceableMethods() { return methods.clone(); }
-        @Override public Function<String, BiFunction<Object, Object[], Object>> buildEnhancer(BitSet selection) {
+        Builder(Class<?> type, Method[] methods) {
+            this.type = type;
+            this.methods = methods;
+        }
+
+        @Override
+        public Method[] getEnhanceableMethods() {
+            return methods.clone();
+        }
+
+        @Override
+        public Function<String, BiFunction<Object, Object[], Object>> buildEnhancer(BitSet selection) {
             var invokers = enhancers.get(selection);
             if (invokers == null) {
-                throw new IllegalStateException("Missing native Guice interceptor registration for "
-                        + type.getName() + " with method selection " + selection
-                        + ". Register this selection using GuiceNativeConfiguration; runtime bytecode generation is unavailable.");
+                throw new IllegalStateException(
+                        "Missing native Guice interceptor registration for "
+                                + type.getName() + " with method selection " + selection
+                                + ". Register this selection using GuiceNativeConfiguration; runtime bytecode generation is unavailable.");
             }
             return invokers::get;
         }

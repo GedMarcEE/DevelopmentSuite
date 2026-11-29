@@ -49,8 +49,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
         defaultPhase = LifecyclePhase.NONE,
         threadSafe = true,
         requiresDependencyResolution = ResolutionScope.TEST,
-        requiresProject = true
-)
+        requiresProject = true)
 public class AngularWatchMojo extends AbstractMojo {
 
     @Parameter(property = "jwebmp.angular.skip", defaultValue = "false")
@@ -162,9 +161,7 @@ public class AngularWatchMojo extends AbstractMojo {
      */
     private volatile Set<INgApp<?>> resolvedApps;
 
-    private static final Set<String> DEFAULT_SOURCE_EXTENSIONS = Set.of(
-            "java"
-    );
+    private static final Set<String> DEFAULT_SOURCE_EXTENSIONS = Set.of("java");
 
     /**
      * Tracks which watched directories are resource directories.
@@ -191,10 +188,12 @@ public class AngularWatchMojo extends AbstractMojo {
         }
 
         // Register the shutdown hook early so it covers all exit paths
-        Thread shutdownHook = new Thread(() -> {
-            running.set(false);
-            destroyAllNpmProcesses();
-        }, "jwebmp-watch-shutdown");
+        Thread shutdownHook = new Thread(
+                () -> {
+                    running.set(false);
+                    destroyAllNpmProcesses();
+                },
+                "jwebmp-watch-shutdown");
         Runtime.getRuntime().addShutdownHook(shutdownHook);
 
         try {
@@ -214,10 +213,11 @@ public class AngularWatchMojo extends AbstractMojo {
                     compiler.compileApp();
                 } catch (NoClassDefFoundError e) {
                     throw new MojoExecutionException(
-                            "Failed to load a required class while building Angular TypeScript for app: " + app.getClass().getName()
-                            + ". Missing class: " + e.getMessage()
-                            + ". This usually means a dependency is not on the resolved classpath."
-                            + " Try setting jwebmp.angular.classpathScope=compile or adding the missing dependency.",
+                            "Failed to load a required class while building Angular TypeScript for app: "
+                                    + app.getClass().getName()
+                                    + ". Missing class: " + e.getMessage()
+                                    + ". This usually means a dependency is not on the resolved classpath."
+                                    + " Try setting jwebmp.angular.classpathScope=compile or adding the missing dependency.",
                             e);
                 }
             }
@@ -226,20 +226,20 @@ public class AngularWatchMojo extends AbstractMojo {
 
             // Validate essential generated files exist before starting npm
             for (INgApp<?> appInstance : resolvedApps) {
-                File appDir = com.jwebmp.core.base.angular.client.AppUtils
-                        .getAppPath((Class<? extends INgApp<?>>) appInstance.getClass());
+                File appDir = com.jwebmp.core.base.angular.client.AppUtils.getAppPath(
+                        (Class<? extends INgApp<?>>) appInstance.getClass());
                 if (appDir != null) {
                     File indexHtml = new File(appDir, "src/index.html");
                     if (!indexHtml.isFile()) {
                         throw new MojoFailureException(
                                 "TypeScript generation did not produce src/index.html at " + indexHtml.getAbsolutePath()
-                                + ". Check the build log above for errors during Angular compilation.");
+                                        + ". Check the build log above for errors during Angular compilation.");
                     }
                     File angularJson = new File(appDir, "angular.json");
                     if (!angularJson.isFile()) {
                         throw new MojoFailureException(
                                 "TypeScript generation did not produce angular.json at " + angularJson.getAbsolutePath()
-                                + ". Check the build log above for errors during Angular compilation.");
+                                        + ". Check the build log above for errors during Angular compilation.");
                     }
                 }
             }
@@ -253,18 +253,21 @@ public class AngularWatchMojo extends AbstractMojo {
             if (watchSources) {
                 List<Path> sourceDirs = resolveSourceDirectories();
                 if (!sourceDirs.isEmpty()) {
-                    sourceWatcherThread = new Thread(() -> {
-                        try {
-                            watchSourceFiles(sourceDirs);
-                        } catch (IOException e) {
-                            getLog().error("Source file watcher failed: " + e.getMessage(), e);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                        }
-                    }, "jwebmp-source-watcher");
+                    sourceWatcherThread = new Thread(
+                            () -> {
+                                try {
+                                    watchSourceFiles(sourceDirs);
+                                } catch (IOException e) {
+                                    getLog().error("Source file watcher failed: " + e.getMessage(), e);
+                                } catch (InterruptedException e) {
+                                    Thread.currentThread().interrupt();
+                                }
+                            },
+                            "jwebmp-source-watcher");
                     sourceWatcherThread.setDaemon(true);
                     sourceWatcherThread.start();
-                    getLog().info("Source file watcher started for " + sourceDirs.size() + " director" + (sourceDirs.size() == 1 ? "y" : "ies") + ".");
+                    getLog().info("Source file watcher started for " + sourceDirs.size() + " director"
+                            + (sourceDirs.size() == 1 ? "y" : "ies") + ".");
                 } else {
                     getLog().info("No source directories found to watch.");
                 }
@@ -354,7 +357,8 @@ public class AngularWatchMojo extends AbstractMojo {
                     dirs.add(p);
                     getLog().debug("Watching additional source directory: " + p);
                 } else {
-                    getLog().warn("Configured additional source directory does not exist: " + resolved.getAbsolutePath());
+                    getLog().warn("Configured additional source directory does not exist: "
+                            + resolved.getAbsolutePath());
                 }
             }
         }
@@ -431,14 +435,16 @@ public class AngularWatchMojo extends AbstractMojo {
                     // Skip if still within compile cooldown
                     long elapsed = System.currentTimeMillis() - lastCompileEndTime;
                     if (elapsed < compileCooldownMs) {
-                        getLog().debug("Ignoring source change — within compile cooldown (" + elapsed + "ms < " + compileCooldownMs + "ms)");
+                        getLog().debug("Ignoring source change — within compile cooldown (" + elapsed + "ms < "
+                                + compileCooldownMs + "ms)");
                         continue;
                     }
 
                     // Skip if within generation cooldown (generation just produced files)
                     long elapsedGen = System.currentTimeMillis() - lastGenerationEndTime;
                     if (elapsedGen < cooldownMs) {
-                        getLog().debug("Ignoring source change — within generation cooldown (" + elapsedGen + "ms < " + cooldownMs + "ms)");
+                        getLog().debug("Ignoring source change — within generation cooldown (" + elapsedGen + "ms < "
+                                + cooldownMs + "ms)");
                         continue;
                     }
 
@@ -480,7 +486,8 @@ public class AngularWatchMojo extends AbstractMojo {
                                 }
                             }
                         } else {
-                            getLog().warn("Maven compile exited with code " + exitCode + " — check output above for errors.");
+                            getLog().warn("Maven compile exited with code " + exitCode
+                                    + " — check output above for errors.");
                         }
                     } catch (Exception e) {
                         getLog().error("Maven compile failed: " + e.getMessage(), e);
@@ -571,8 +578,7 @@ public class AngularWatchMojo extends AbstractMojo {
         getLog().info("Running: " + String.join(" ", command) + " in " + baseDir.getAbsolutePath());
 
         try {
-            ProcessBuilder pb = new ProcessBuilder(command)
-                    .directory(baseDir);
+            ProcessBuilder pb = new ProcessBuilder(command).directory(baseDir);
             pb.environment().putAll(System.getenv());
             Process process = pb.start();
             streamAsync(process.getInputStream(), false, "mvn");
@@ -652,7 +658,8 @@ public class AngularWatchMojo extends AbstractMojo {
                     // Skip if still within cooldown period from last generation
                     long elapsed = System.currentTimeMillis() - lastGenerationEndTime;
                     if (elapsed < cooldownMs) {
-                        getLog().debug("Ignoring .class change — within cooldown (" + elapsed + "ms < " + cooldownMs + "ms)");
+                        getLog().debug("Ignoring .class change — within cooldown (" + elapsed + "ms < " + cooldownMs
+                                + "ms)");
                         continue;
                     }
 
@@ -690,7 +697,8 @@ public class AngularWatchMojo extends AbstractMojo {
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                dir.register(watchService,
+                dir.register(
+                        watchService,
                         StandardWatchEventKinds.ENTRY_CREATE,
                         StandardWatchEventKinds.ENTRY_MODIFY,
                         StandardWatchEventKinds.ENTRY_DELETE);
@@ -726,8 +734,8 @@ public class AngularWatchMojo extends AbstractMojo {
 
     private void startNpmWatch(Set<INgApp<?>> apps) {
         for (INgApp<?> app : apps) {
-            File appDir = com.jwebmp.core.base.angular.client.AppUtils
-                    .getAppPath((Class<? extends INgApp<?>>) app.getClass());
+            File appDir = com.jwebmp.core.base.angular.client.AppUtils.getAppPath(
+                    (Class<? extends INgApp<?>>) app.getClass());
             if (appDir == null || !appDir.isDirectory()) {
                 getLog().warn("App directory not found for " + app.getClass().getName() + "; skipping npm watch.");
                 continue;
@@ -741,7 +749,8 @@ public class AngularWatchMojo extends AbstractMojo {
 
             getLog().info("Starting 'npm run " + npmWatchScript + "' in " + appDir.getAbsolutePath());
             try {
-                boolean isWindows = System.getProperty("os.name", "").toLowerCase().contains("win");
+                boolean isWindows =
+                        System.getProperty("os.name", "").toLowerCase().contains("win");
                 ProcessBuilder pb;
                 if (isWindows) {
                     pb = new ProcessBuilder("cmd", "/c", "npm", "run", npmWatchScript);
@@ -756,18 +765,21 @@ public class AngularWatchMojo extends AbstractMojo {
                 streamAsync(process.getErrorStream(), true, app.name());
 
                 // Monitor thread: remove dead processes from the list
-                Thread monitor = new Thread(() -> {
-                    try {
-                        process.waitFor();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    } finally {
-                        npmProcesses.remove(process);
-                        if (running.get()) {
-                            getLog().warn("npm watch process for '" + app.name() + "' exited with code " + process.exitValue());
-                        }
-                    }
-                }, "jwebmp-npm-monitor-" + app.name());
+                Thread monitor = new Thread(
+                        () -> {
+                            try {
+                                process.waitFor();
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                            } finally {
+                                npmProcesses.remove(process);
+                                if (running.get()) {
+                                    getLog().warn("npm watch process for '" + app.name() + "' exited with code "
+                                            + process.exitValue());
+                                }
+                            }
+                        },
+                        "jwebmp-npm-monitor-" + app.name());
                 monitor.setDaemon(true);
                 monitor.start();
             } catch (IOException e) {
@@ -807,7 +819,8 @@ public class AngularWatchMojo extends AbstractMojo {
                                 .start()
                                 .waitFor(10, TimeUnit.SECONDS);
                     } catch (Exception e) {
-                        getLog().debug("taskkill failed for PID " + pid + ", falling back to destroyForcibly: " + e.getMessage());
+                        getLog().debug("taskkill failed for PID " + pid + ", falling back to destroyForcibly: "
+                                + e.getMessage());
                         destroyProcessTree(process);
                     }
                 } else {
@@ -824,7 +837,8 @@ public class AngularWatchMojo extends AbstractMojo {
             try {
                 boolean exited = process.waitFor(5, TimeUnit.SECONDS);
                 if (!exited) {
-                    getLog().warn("npm process (PID " + process.pid() + ") did not terminate within 5 seconds; forcing kill.");
+                    getLog().warn("npm process (PID " + process.pid()
+                            + ") did not terminate within 5 seconds; forcing kill.");
                     process.destroyForcibly();
                     process.waitFor(3, TimeUnit.SECONDS);
                 }
@@ -856,20 +870,23 @@ public class AngularWatchMojo extends AbstractMojo {
 
     private void streamAsync(InputStream stream, boolean error, String prefix) {
         String logPrefix = "[" + prefix + "] ";
-        Thread thread = new Thread(() -> {
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (error) {
-                        getLog().warn(logPrefix + line);
-                    } else {
-                        getLog().info(logPrefix + line);
+        Thread thread = new Thread(
+                () -> {
+                    try (BufferedReader reader =
+                            new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            if (error) {
+                                getLog().warn(logPrefix + line);
+                            } else {
+                                getLog().info(logPrefix + line);
+                            }
+                        }
+                    } catch (IOException e) {
+                        // stream closed
                     }
-                }
-            } catch (IOException e) {
-                // stream closed
-            }
-        }, "jwebmp-watch-" + prefix + (error ? "-stderr" : "-stdout"));
+                },
+                "jwebmp-watch-" + prefix + (error ? "-stderr" : "-stdout"));
         thread.setDaemon(true);
         thread.start();
     }
@@ -910,7 +927,9 @@ public class AngularWatchMojo extends AbstractMojo {
             return;
         }
 
-        String defaultDir = project != null && project.getBuild() != null ? project.getBuild().getDirectory() : null;
+        String defaultDir = project != null && project.getBuild() != null
+                ? project.getBuild().getDirectory()
+                : null;
         if (defaultDir != null && !defaultDir.isBlank()) {
             File resolved = new File(defaultDir);
             if (!resolved.isAbsolute() && project != null && project.getBasedir() != null) {
@@ -1039,5 +1058,3 @@ public class AngularWatchMojo extends AbstractMojo {
         return apps;
     }
 }
-
-

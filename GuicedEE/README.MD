@@ -33,6 +33,8 @@ GuicedEE wires together [Google Guice](https://github.com/google/guice), [Vert.x
 
 ## 📦 Quick Start
 
+The development line uses `guiced.net:bom:2.7.0-SNAPSHOT`. Enable snapshots for the [public GuicedEE snapshot repository](https://maven.guiced.net/snapshots/) or [GitHub Packages](https://github.com/GuicedEE/Packages/packages). GitHub Packages uses Maven server `github` and a package-read token.
+
 ### 1. Import the BOM
 
 ```xml
@@ -41,7 +43,7 @@ GuicedEE wires together [Google Guice](https://github.com/google/guice), [Vert.x
         <dependency>
             <groupId>guiced.net</groupId>
             <artifactId>bom</artifactId>
-            <version>2.6.0</version>
+            <version>2.7.0-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -369,7 +371,7 @@ Contributions are welcome! Please follow these guidelines:
 
 ## 📄 License
 
-All GuicedEE modules are licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+GuicedEE code is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), except where a module or source file specifies other terms. Repackaged third-party code retains its upstream license. See [GuicedEE Services](services/#license) for details.
 
 ```
 Copyright 2025 GuicedEE Contributors

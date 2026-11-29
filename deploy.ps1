@@ -1,3 +1,12 @@
+Set-Location $PSScriptRoot
+if ($args.Count -eq 0 -or $args[0] -ne '--central') {
+    $python = Get-Command python3 -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command python -ErrorAction Stop }
+    & $python.Source (Join-Path $PSScriptRoot 'deploy-guicednet.py') @args
+    exit $LASTEXITCODE
+}
+$args = @($args | Select-Object -Skip 1)
+
 # Clean .locks directories from project-local-repo (Maven 4 artifact)
 Get-ChildItem -Path . -Filter ".locks" -Recurse -Force -Directory -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
@@ -59,7 +68,7 @@ Get-ChildItem -Path . -Filter ".locks" -Recurse -Force -Directory -ErrorAction S
 
 # Batch deploy GuicedEE modules namespace (modules + services) as a single bundle
 mvn -B -ntp deploy `
-  "-Pguicedee,services" `
+  "-Pguicedee,services,entityassist" `
   -DskipTests "-Dmaven.consumer.pom=false" `
   "-Dcentral.publishing.skip=false" "-Dmaven.deploy.skip=true" `
   "-Dcentral.publishing.deploymentName=guicedee-modules" `

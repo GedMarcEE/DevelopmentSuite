@@ -28,8 +28,8 @@
 #
 # NOTE ON VERSIONS
 # ----------------
-# website-backend and website-backend-jlink use 2.4.0 with GuicedEE 2.4.0.
-# Install the release reactor and backend before packaging the runtime image.
+# The backend and its jlink image use the active GuicedEE snapshot version.
+# Install the snapshot reactor and backend before packaging the runtime image.
 
 set -euo pipefail
 M2=/mnt/c/Users/GedMarc/.m2/repository

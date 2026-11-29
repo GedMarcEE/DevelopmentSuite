@@ -9,7 +9,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $releaseRoot = $PSScriptRoot
-$releaseOutput = Join-Path $releaseRoot 'target/release-2.6.0'
+[xml] $versionerPom = Get-Content -LiteralPath (Join-Path $releaseRoot 'GuicedEE/bom/Versioner/pom.xml') -Raw
+$releaseVersion = [string] $versionerPom.project.version
+$releaseOutput = Join-Path $releaseRoot "target/release-$releaseVersion"
 New-Item -ItemType Directory -Force -Path $releaseOutput | Out-Null
 
 # Include the versioner in the same reactor as its BOM imports so unpublished
@@ -44,7 +46,7 @@ $reactorXml = @"
   <modelVersion>4.1.0</modelVersion>
   <groupId>guiced.net.build</groupId>
   <artifactId>release-verification</artifactId>
-  <version>2.6.0</version>
+  <version>$releaseVersion</version>
   <packaging>pom</packaging>
   <subprojects>$moduleXml</subprojects>
 </project>

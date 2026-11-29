@@ -18,12 +18,12 @@
 # the whole class of defect.
 #
 # Usage:
-#   .\audit-module-descriptors.ps1                  # audit 2.6.0 in the local repo
-#   .\audit-module-descriptors.ps1 -Version 2.6.0
+#   .\audit-module-descriptors.ps1                  # audit 2.7.0-SNAPSHOT in the local repo
+#   .\audit-module-descriptors.ps1 -Version 2.7.0-SNAPSHOT
 #   .\audit-module-descriptors.ps1 -GroupPath guiced/net/services
 
 param(
-    [string] $Version   = '2.6.0',
+    [string] $Version   = '2.7.0-SNAPSHOT',
     [string] $Repo      = "$env:USERPROFILE\.m2\repository",
     [string[]] $GroupPath = @('guiced/net', 'guiced/net/services',
                               'guiced/net/representations'),

@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-M2=/mnt/c/Users/GedMarc/.m2/repository
-BE=/mnt/c/Java/DevSuite/GuicedEE/website-backend
-JL=/mnt/c/Java/DevSuite/GuicedEE/website-backend-jlink
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+backend="$root/GuicedEE/website-backend"
+jlink_project="$root/GuicedEE/website-backend-jlink"
+maven_args=(-B -ntp -U -DskipTests)
+if [[ -n ${MAVEN_LOCAL_REPOSITORY:-} ]]; then
+  maven_args+=("-Dmaven.repo.local=$MAVEN_LOCAL_REPOSITORY")
+fi
 
 echo "=== [1/2] building website-backend jar ==="
-cd "$BE"
-mvn -q -DskipTests -nsu -Dmaven.repo.local="$M2" install
+mvn "${maven_args[@]}" "$@" -f "$backend/pom.xml" install
 
 echo "=== [2/2] building website-backend-jlink (Linux runtime) ==="
-cd "$JL"
-mvn -q -DskipTests -nsu -Dmaven.repo.local="$M2" install
+mvn "${maven_args[@]}" "$@" -f "$jlink_project/pom.xml" install
 
 echo "=== JLINK_DONE ==="
-ls -la "$JL/target/maven-jlink/default/bin" | head
-file "$JL/target/maven-jlink/default/bin/java" || true
+"$jlink_project/target/maven-jlink/default/bin/java" --validate-modules
 

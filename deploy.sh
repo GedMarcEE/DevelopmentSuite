@@ -1,6 +1,11 @@
 #!/bin/bash
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")"
+if [[ "${1:-}" != --central ]]; then
+  exec python3 ./deploy-guicednet.py "$@"
+fi
+shift
 
 # Clean .locks directories from project-local-repo (Maven 4 artifact)
 find . -type d -name ".locks" 2>/dev/null | xargs rm -rf 2>/dev/null || true

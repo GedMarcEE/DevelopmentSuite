@@ -436,6 +436,22 @@ DevSuite includes helper scripts for common operations:
 .\deploy.ps1
 ```
 
+### GuicedEE snapshots on GitHub Packages
+
+The active development line is `2.7.0-SNAPSHOT`. Consumers import `guiced.net:bom:2.7.0-SNAPSHOT` and select modules such as `guiced.net:inject` and `guiced.net:telemetry`. Enable snapshots for `https://maven.guiced.net/snapshots/` or for `https://maven.pkg.github.com/guicedee/packages`. GitHub Packages uses Maven server `github` and a package-read token. Builds that inherit GuicedEE's parent also resolve `guiced.net.maven:flatten-maven-plugin` through GitHub Packages.
+
+Run **Actions → Batch Central Publishing** with `centralRelease` off to publish snapshots. The workflow publishes the flatten plugin before Versioner and the GuicedEE reactor, then builds downstream projects with the new BOM. Publish the GuicedEE and JWebMP snapshots before running the website deployment workflows. The GuicedEE site reads both registries using its existing package credentials.
+
+The reusable publication workflows can also publish modular artifacts to `guiced.net` when their optional publisher secret is configured. The flatten plugin is distributed through GitHub Packages because the public registry requires an explicit module descriptor on binary JARs.
+
+On a host with the configured `mvn-guicednet` publisher, install the flatten plugin locally first. To publish the GuicedEE platform reactor to the public snapshot repository, run:
+
+```bash
+./mvnw -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml -DskipTests install
+projects=$(python3 publish-guicedee-release.py inventory | python3 -c 'import json,sys; print(",".join(json.load(sys.stdin)))')
+mvn-guicednet -P'?guicedee-boms,?services,?guicedee,?guicedee-native' -pl "$projects,!GuicedEE/kotlin/examples/basic" -DskipTests
+```
+
 ### Publish a GuicedEE release to GitHub Packages
 
 Use Python 3.11+, Maven 4, and the manifest from the prepared release. The

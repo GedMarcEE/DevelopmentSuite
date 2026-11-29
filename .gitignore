@@ -115,3 +115,5 @@ persistence.xml
 .agents/
 .worktrees/
 /.idea/csv-editor.xml
+/.idea/jsonSchemas.xml
+/METATRON-REGISTRY-SETUP.md

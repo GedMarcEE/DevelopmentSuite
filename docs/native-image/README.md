@@ -15,6 +15,8 @@ Each execution-mode column expresses the expected path for collecting evidence.
 | `unsupported` | The candidate explicitly rejects this combination. Capture the negative control where applicable. |
 | `n/a` | This mode does not apply to the artifact's role. |
 
+The [discovery and injection reference builds](reference-builds.md) record verified native and JVM behavior for the frozen candidate.
+
 ## Required inputs and restrictions
 
 | Input or restriction | Coverage |

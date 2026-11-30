@@ -60,7 +60,7 @@ run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-GuicedEE/
         printf 'Local run %s\n' "$(date -u +%Y%m%dT%H%M%SZ)"
     fi
     printf 'Hosted runner %s %s\n' "${ImageOS:-local}" "${ImageVersion:-}"
-    run uname -a
+    run uname -srm
     run cat /etc/os-release
     run git --version
     run gcc --version
@@ -95,11 +95,11 @@ printf '#include <zlib.h>\nint main(void) { return zlibVersion()[0] == 0; }\n' >
     run sha256sum "$scratch/link-probe"
 } 2>&1 | tee "$evidence_dir/link-probe.log"
 
-maven=("$repo_dir/mvnw" -B -ntp -s "$tools_dir/central-settings.xml" -gs "$tools_dir/central-settings.xml"
+maven=("$repo_dir/mvnw" -B -ntp -s "$tools_dir/central-settings.xml" -is "$tools_dir/central-settings.xml"
        "-Dmaven.repo.local=$scratch/repository" -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
        -Dgpg.skip=true -Dspotless.skip=true)
 profiles='?guicedee-boms,?jwebmp-boms,?guicedee,?services,?entityassist,?jwebmp,?activity-master'
-products='GuicedEE/client,JWebMP/core,EntityAssist/EntityAssist,ActivityMaster/client'
+products='GuicedEE/client,JWebMP/core,EntityAssist/EntityAssist,ActivityMaster/bom,ActivityMaster/client'
 cd "$candidate_dir"
 run "${maven[@]}" -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml clean install \
     2>&1 | tee "$evidence_dir/bootstrap.log"

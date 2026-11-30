@@ -34,11 +34,14 @@ Every container fixture exports `FIXTURE_HOST`, `FIXTURE_PORT` and `FIXTURE_URL`
 
 ## Access and extended scenarios
 
+[DevSuite #38](https://github.com/GuicedEE/DevelopmentSuite/issues/38) tracks approved disposable access for IBM MQ, Db2, SQL Server and Oracle.
+
 | Scenario | Access and owner |
 | --- | --- |
 | IBM MQ | [Guiced Examples #35](https://github.com/GuicedEE/Examples/issues/35) requires an approved disposable queue manager, channel, test account and unique queue. The Guiced IBM MQ example owner must supply the entitled image or endpoint, its platform and teardown. |
 | Db2 and SQL Server | [Guiced Examples #52](https://github.com/GuicedEE/Examples/issues/52) and [#54](https://github.com/GuicedEE/Examples/issues/54) own their database-specific scenarios and require confirmed use of the vendor runner image or sanctioned disposable endpoint. PostgreSQL evidence applies to PostgreSQL. |
-| Oracle, MySQL, Cassandra and MongoDB | The delivery issues own their database-specific topology, ephemeral schema or keyspace, and engine/version evidence. [Oracle #57](https://github.com/GuicedEE/Examples/issues/57) · [MySQL #56](https://github.com/GuicedEE/Examples/issues/56) · [Cassandra #51](https://github.com/GuicedEE/Examples/issues/51) · [MongoDB #55](https://github.com/GuicedEE/Examples/issues/55) |
+| Oracle | [Guiced Examples #57](https://github.com/GuicedEE/Examples/issues/57) needs an approved disposable Oracle instance and schema. The Oracle Free image is a possible fixture once a runner and approved access are recorded. |
+| MySQL, Cassandra and MongoDB | The delivery issues own their database-specific topology, ephemeral schema or keyspace, and engine/version evidence. [MySQL #56](https://github.com/GuicedEE/Examples/issues/56) · [Cassandra #51](https://github.com/GuicedEE/Examples/issues/51) · [MongoDB #55](https://github.com/GuicedEE/Examples/issues/55) |
 | Redis TLS, Sentinel and cluster | Use separate Redis scenarios with their own certificates or multi-node topology. [Guiced Examples #58](https://github.com/GuicedEE/Examples/issues/58) |
 | Physical serial I/O | The PTY pair exercises byte transport. Physical device access is needed for electrical signaling, hardware flow control or device-specific timing. The serial owners define the approved device, loopback and settings for those cases. [Cerial example #25](https://github.com/GuicedEE/Examples/issues/25) · [Activity Master Cerial #1](https://github.com/Activity-Master/CerialMaster/issues/1) |
 | Commercial frontends and provider-backed workloads | Use the access owner and approved runner or sandbox documented by the relevant issue. [JWebMP licensed fixtures #61](https://github.com/JWebMP/Examples/issues/61) · [DevSuite benchmark/provider cases #26](https://github.com/GuicedEE/DevelopmentSuite/issues/26) |

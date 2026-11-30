@@ -66,6 +66,9 @@ run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-GuicedEE/
     run gcc --version
     run ld --version
     run ldd --version
+    if command -v dpkg-query >/dev/null; then
+        run dpkg-query -W gcc binutils libc6-dev zlib1g-dev
+    fi
     run curl --fail --silent --show-error --location --retry 3 \
         "https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.6.5.1/$graal_archive" \
         --output "$scratch/$graal_archive"
@@ -100,6 +103,8 @@ products='GuicedEE/client,JWebMP/core,EntityAssist/EntityAssist,ActivityMaster/c
 cd "$candidate_dir"
 run "${maven[@]}" -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml clean install \
     2>&1 | tee "$evidence_dir/bootstrap.log"
+run "${maven[@]}" -Pguicedee-boms,jwebmp-boms clean install \
+    2>&1 | tee "$evidence_dir/boms.log"
 run "${maven[@]}" "-P$profiles" -pl "$products" -am -T 4 clean install \
     2>&1 | tee "$evidence_dir/candidate-build.log"
 

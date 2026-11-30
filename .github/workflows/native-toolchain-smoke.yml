@@ -39,6 +39,13 @@ jobs:
           persist-credentials: false
           path: candidate
 
+      - name: Ensure zlib development headers are installed
+        run: |
+          if [[ $(dpkg-query -W -f='${db:Status-Status}' zlib1g-dev 2>/dev/null) != installed ]]; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends zlib1g-dev
+          fi
+
       - name: Run from an empty Maven repository
         run: verification/tools/native-toolchain/verify.sh candidate native-toolchain-evidence
 

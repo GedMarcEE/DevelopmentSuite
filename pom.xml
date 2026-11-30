@@ -213,6 +213,7 @@
                 <subproject>ActivityMaster/notifications</subproject>
                 <subproject>ActivityMaster/forums</subproject>
                 <subproject>ActivityMaster/documents</subproject>
+                <subproject>ActivityMaster/native-image</subproject>
             </subprojects>
         </profile>
         <profile>

@@ -1,0 +1,21 @@
+{
+  "name": "candidate-pair",
+  "steps": {
+    "jvm_build": {
+      "argv": ["bash", "-c", "exec bash \"$NATIVE_SCENARIO_DIR/build-jvm.sh\""],
+      "timeout_seconds": 30,
+      "artifact": "control.jar",
+      "expected_output": "NATIVE_PAIR_CONTROL_OK"
+    },
+    "image_build": {
+      "argv": ["bash", "-c", "exec native-image --no-fallback --parallelism=2 -J-Xmx4g -cp \"control.jar:$NATIVE_INPUT\" PairControl -o control"],
+      "timeout_seconds": 600,
+      "artifact": "control"
+    },
+    "launch": {
+      "argv": ["./control"],
+      "timeout_seconds": 15,
+      "expected_output": "NATIVE_PAIR_CONTROL_OK"
+    }
+  }
+}

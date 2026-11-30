@@ -241,6 +241,8 @@ See individual component READMEs for specific quickstart guides:
 
 ## 📐 Module Profiles
 
+See the [native-image release scope](docs/native-image/README.md) for the pinned candidate, coverage ledger, and verification fixtures.
+
 DevSuite uses Maven profiles to organize builds. Each profile compiles a specific subset of modules:
 
 ### Guiced Profile (`-P guicedee`)

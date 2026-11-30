@@ -1,6 +1,6 @@
 # Disposable native verification fixtures
 
-The fixtures use the [DevSuite source candidate](../../docs/native-image/candidate.json) and the workloads listed in the [coverage ledger](../../docs/native-image/coverage.tsv). Use Linux x86-64, Python 3.9 or later, and a local Docker daemon for containers or `socat` for serial simulation. The [hosted check](../../.github/workflows/native-fixtures.yml) uses Ubuntu 24.04 x86-64. Container images are pinned by digest in [fixture.py](fixture.py).
+The fixtures use the [DevSuite source candidate](../../docs/native-image/candidate.json) and the workloads listed in the [coverage ledger](../../docs/native-image/coverage.tsv). Use Linux x86-64, Python 3.9 or later, and a local Docker daemon for containers or `socat` for serial simulation. The LDAP fixture also needs the `openssl` command. The [hosted check](../../.github/workflows/native-fixtures.yml) uses Ubuntu 24.04 x86-64. Container images are pinned by digest in [fixture.py](fixture.py).
 
 From the DevSuite root, run the self-check for a fixture or wrap a verification command in its lifetime. The evidence directory belongs to a single invocation.
 

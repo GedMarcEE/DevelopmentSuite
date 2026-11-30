@@ -3,7 +3,6 @@
 
 import argparse
 import base64
-import hashlib
 import json
 import os
 import platform
@@ -269,13 +268,21 @@ def kafka(session):
     return "Kafka produced and consumed the fixture message on an isolated topic"
 
 
+def ldap_password_hash(password):
+    result = subprocess.run(("openssl", "passwd", "-6", "-stdin"), input=f"{password}\n",
+                            capture_output=True, text=True, timeout=5, check=False)
+    crypt_hash = result.stdout.strip()
+    check(result.returncode == 0 and crypt_hash.startswith("$6$"), "OpenSSL password hash failed")
+    return "{CRYPT}" + crypt_hash
+
+
 def ldap(session):
     base = "dc=example,dc=com"
     root = f"cn=admin,{base}"
     user = f"uid=fixture,ou=users,{base}"
-    salt = secrets.token_bytes(16)
-    digest = hashlib.sha1(session.password.encode() + salt).digest()
-    bootstrap_hash = "{SSHA}" + base64.b64encode(digest + salt).decode()
+    manager_password = secrets.token_urlsafe(24)
+    bootstrap_hash = ldap_password_hash(manager_password)
+    user_hash = ldap_password_hash(session.password)
     session.create(3890, environment={"OPENLDAP_BOOTSTRAP_SUFFIX": base,
                                       "OPENLDAP_BOOTSTRAP_CONFIG_ROOT_PASSWORD_HASHED": bootstrap_hash,
                                       "OPENLDAP_BOOTSTRAP_DATA_ROOT_PASSWORD_HASHED": bootstrap_hash,
@@ -285,10 +292,10 @@ def ldap(session):
     session.env.update(LDAP_URL=session.env["FIXTURE_URL"], FIXTURE_USER="fixture",
                        FIXTURE_PASSWORD=session.password, FIXTURE_LDAP_DN=user)
     connection = ("-x", "-H", "ldap://127.0.0.1:3890")
-    root_auth = ("-D", root, "-w", session.password)
+    root_auth = ("-D", root, "-w", manager_password)
     ready("LDAP manager bind", lambda: session.inside("ldapwhoami", *connection, *root_auth))
     ldif = (f"dn: {user}\nobjectClass: inetOrgPerson\nuid: fixture\ncn: {PAYLOAD}\n"
-            f"sn: Fixture\nuserPassword: {session.password}\n")
+            f"sn: Fixture\nuserPassword: {user_hash}\n")
     session.inside("ldapadd", *connection, *root_auth, data=ldif)
     output = session.inside("ldapsearch", *connection, "-D", user, "-w", session.password,
                             "-b", user, "-s", "base", "cn").stdout

@@ -1,7 +1,7 @@
 ---
 name: Guiced agent issue worker
 description: Work one explicitly opted-in Ready issue in GuicedEE/DevelopmentSuite.
-run-name: Guiced agent work #${{ inputs.issue_number }}
+run-name: "Guiced agent work #${{ inputs.issue_number }}"
 on:
   workflow_dispatch:
     inputs:

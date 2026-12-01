@@ -163,7 +163,9 @@ def worker_title(number):
     return f"Guiced agent work #{number}"
 
 
-def ready_items(items, active_titles):
+def ready_items(items, active_workers):
+    active_titles = set(active_workers.values())
+
     def sort_key(item):
         priority = (item["priority"] or {}).get("name")
         issue = item["content"]
@@ -177,19 +179,19 @@ def ready_items(items, active_titles):
             if worker_title(number).casefold() not in active_titles:
                 if number not in candidates or sort_key(item) < sort_key(candidates[number]):
                     candidates[number] = item
-    return sorted(candidates.values(), key=sort_key)[:max(0, MAX_WORKERS - len(active_titles))]
+    return sorted(candidates.values(), key=sort_key)[:max(0, MAX_WORKERS - len(active_workers))]
 
 
 def active_runs(client):
     path = f"/repos/{REPOSITORY}/actions/workflows/{WORKER}/runs"
-    active = set()
+    active = {}
     for status in ACTIVE_STATES:
         page = 1
         while True:
             runs = client.request(path + "?" + urlencode({
                 "branch": BASE, "status": status, "per_page": 100, "page": page,
             }))["workflow_runs"]
-            active.update(run["display_title"].casefold() for run in runs)
+            active.update({run["id"]: run["display_title"].casefold() for run in runs})
             if len(runs) < 100:
                 break
             page += 1

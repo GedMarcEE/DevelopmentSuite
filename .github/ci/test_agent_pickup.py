@@ -1,6 +1,8 @@
 """Exercise the Guiced project and concurrency boundaries."""
 import importlib
+from pathlib import Path
 import unittest
+from unittest.mock import Mock
 
 pickup = importlib.import_module("agent-pickup")
 
@@ -59,6 +61,27 @@ class AgentPickupTest(unittest.TestCase):
     def test_dispatch_deduplicates_projects_and_counts_queued_workers(self):
         duplicate = item(number=3, priority="P0", project=7)
         candidates = [item(number=1), item(number=3), duplicate, item(number=2, priority="P2")]
-        self.assertEqual(pickup.ready_items(candidates, set()), [duplicate, item(number=1)])
-        self.assertEqual(pickup.ready_items(candidates, {"guiced agent work #3"}), [item(number=1)])
-        self.assertEqual(pickup.ready_items(candidates, {"guiced agent work #3", "guiced agent work #4"}), [])
+        self.assertEqual(pickup.ready_items(candidates, {}), [duplicate, item(number=1)])
+        active = {31: "guiced agent work #3"}
+        self.assertEqual(pickup.ready_items(candidates, active), [item(number=1)])
+
+    def test_two_runs_with_the_same_title_fill_both_worker_slots(self):
+        client = Mock()
+        client.request.side_effect = lambda path: {
+            "workflow_runs": [
+                {"id": 31, "display_title": "Guiced agent work #3"},
+                {"id": 32, "display_title": "Guiced agent work #3"},
+            ] if "status=queued" in path else [],
+        }
+        active = pickup.active_runs(client)
+        self.assertEqual(active, {31: "guiced agent work #3", 32: "guiced agent work #3"})
+        self.assertEqual(pickup.ready_items([item(number=1)], active), [])
+
+    def test_compiled_worker_title_includes_issue_number(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows" / pickup.WORKER
+        run_name = pickup.worker_title("${{ inputs.issue_number }}")
+        self.assertTrue(
+            {f'run-name: "{run_name}"', f"run-name: '{run_name}'"}
+            & set(workflow.read_text().splitlines()),
+            "The compiled workflow must quote its issue-specific run name.",
+        )

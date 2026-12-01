@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 REPO = "GuicedEE/DevelopmentSuite"
 BASE = "master"
+APPROVER_ID = 5367513  # GedMarc
 CI_FILE = "guiced-agent-ci.yml"
 CI = f".github/workflows/{CI_FILE}"
 TITLE_PREFIX = "[Guiced agent] "
@@ -93,7 +94,7 @@ def approval(pr, reviews, can_review):
             continue
         if state == "CHANGES_REQUESTED":
             return False
-        if review["commit_id"] == pr["head"]["sha"]:
+        if review["user"].get("id") == APPROVER_ID and review["commit_id"] == pr["head"]["sha"]:
             approved = True
     return approved
 
@@ -202,7 +203,7 @@ def reconcile(token, app_slug):
             continue
         reviews = api(path + "/reviews?per_page=100", pages=True)
         if not approval(pr, reviews, approved_reviewer):
-            print(f"PR #{number} is waiting for an independent maintainer approval on {head}.")
+            print(f"PR #{number} is waiting for GedMarc's approval on {head}.")
             continue
         latest = api(path)
         if (not eligible(latest, app_slug) or latest["mergeable_state"] != "clean"

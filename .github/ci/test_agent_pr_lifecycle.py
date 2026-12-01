@@ -26,7 +26,10 @@ def pull_request():
 
 
 def review(login, state="APPROVED", head=HEAD, ident=1):
-    return {"id": ident, "user": {"login": login}, "state": state, "commit_id": head}
+    user = {"login": login}
+    if login == "GedMarc":
+        user["id"] = lifecycle.APPROVER_ID
+    return {"id": ident, "user": user, "state": state, "commit_id": head}
 
 
 class AgentLifecycleTest(unittest.TestCase):
@@ -42,17 +45,18 @@ class AgentLifecycleTest(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertFalse(lifecycle.eligible({**pr, field: value}, APP))
 
-    def test_approval_must_be_independent_current_and_without_changes_requested(self):
+    def test_approval_must_be_from_gedmarc_on_the_current_head(self):
         pr = pull_request()
-        authorized = lambda login, _: login in {f"{APP}[bot]", "alice", "bob"}
+        authorized = lambda login, _: login in {f"{APP}[bot]", "GedMarc", "bob"}
         self.assertFalse(lifecycle.approval(pr, [review(f"{APP}[bot]")], authorized))
-        self.assertFalse(lifecycle.approval(pr, [review("alice", head=BASE)], authorized))
+        self.assertFalse(lifecycle.approval(pr, [review("GedMarc", head=BASE)], authorized))
         self.assertFalse(lifecycle.approval(pr, [review("outsider")], authorized))
+        self.assertFalse(lifecycle.approval(pr, [review("bob")], authorized))
         self.assertFalse(lifecycle.approval(pr, [
-            review("alice"), review("bob", "CHANGES_REQUESTED", ident=2),
+            review("GedMarc"), review("bob", "CHANGES_REQUESTED", ident=2),
         ], authorized))
         self.assertTrue(lifecycle.approval(pr, [
-            review("alice"), review("bob", "COMMENTED", ident=2),
+            review("GedMarc"), review("bob", "COMMENTED", ident=2),
         ], authorized))
 
     def test_requests_approval_recommendation_once_per_revision(self):
@@ -108,7 +112,7 @@ class AgentLifecycleTest(unittest.TestCase):
                 self.subTest(current_base=current_base),
                 patch.object(lifecycle, "branch_gate", return_value=True),
                 patch.object(lifecycle, "api", side_effect=[
-                    [pr], pr, [review("alice")], pr, {"merged": True},
+                    [pr], pr, [review("GedMarc")], pr, {"merged": True},
                 ]) as api,
                 patch.object(lifecycle, "threads", return_value=resolved),
                 patch.object(lifecycle, "request_review"),

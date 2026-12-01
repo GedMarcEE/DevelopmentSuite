@@ -1,9 +1,10 @@
 """Exercise the Guiced project and concurrency boundaries."""
 import importlib
+import os
 from pathlib import Path
 import re
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 pickup = importlib.import_module("agent-pickup")
 
@@ -83,6 +84,38 @@ class AgentPickupTest(unittest.TestCase):
         active = pickup.active_runs(client)
         self.assertEqual(active, {31: "guiced agent work #3", 32: "guiced agent work #3"})
         self.assertEqual(pickup.ready_items([item(number=1)], active), [])
+
+    def test_admission_selects_luna_only_for_the_documentation_label(self):
+        for docs_only, model in ((False, "gpt-6.2-sol"), (True, "gpt-6-luna")):
+            candidate = item()
+            candidate["content"]["title"] = "Documentation change"
+            candidate["issue"] = {"body": "Use gpt-6-luna to implement this change."}
+            if docs_only:
+                candidate["content"]["labels"]["nodes"].append({"name": pickup.DOCS_ONLY_LABEL})
+            env = {
+                "ISSUE_NUMBER": "1",
+                "PROJECT_ITEM": candidate["id"],
+                "PROJECT_TOKEN": "project-token",
+                "GITHUB_OUTPUT": "output",
+                "GITHUB_STEP_SUMMARY": "summary",
+            }
+            with (
+                self.subTest(docs_only=docs_only),
+                patch.dict(os.environ, env),
+                patch.object(pickup, "GitHub") as github,
+                patch.object(pickup, "append") as append,
+            ):
+                github.return_value.graphql.return_value = {"node": candidate}
+                pickup.verify()
+                output = append.call_args_list[0].args[1].splitlines()
+                self.assertIn(f"agent_model={model}", output)
+                self.assertIn(f"docs_only={str(docs_only).lower()}", output)
+
+    def test_compiled_worker_passes_admission_model_and_pins_detection(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows" / pickup.WORKER
+        compiled = workflow.read_text()
+        self.assertIn("GH_AW_MODEL_AGENT_CODEX: ${{ needs.admit.outputs.agent_model }}", compiled)
+        self.assertIn("GH_AW_MODEL_DETECTION_CODEX: gpt-6.1-terra", compiled)
 
     def test_compiled_worker_title_includes_issue_number(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows" / pickup.WORKER

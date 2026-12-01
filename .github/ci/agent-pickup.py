@@ -16,6 +16,7 @@ ISSUE_AUTHOR_ID = 5367513  # GedMarc
 PROJECTS = (7, 8, 9)
 WORKER = "agent-issue-worker.lock.yml"
 READY_LABEL = "agent-ready"
+DOCS_ONLY_LABEL = "agent-docs-only"
 CLAIM_LABEL = "agent-started"
 MAX_WORKERS = 2
 ACTIVE_STATES = {"queued", "in_progress", "waiting", "requested", "pending"}
@@ -247,9 +248,14 @@ def verify():
         # Serialize into one line so issue text cannot emit workflow outputs.
         context = json.dumps({"issue": f"{REPOSITORY}#{number}",
                               "title": issue["title"][:300], "body": body[:16000]}, ensure_ascii=True)
-        requires_pr = "true" if "kind: implementation" in labels(issue) else "false"
+        issue_labels = labels(issue)
+        requires_pr = "true" if "kind: implementation" in issue_labels else "false"
+        docs_only = DOCS_ONLY_LABEL in issue_labels
+        agent_model = "gpt-6-luna" if docs_only else "gpt-6.2-sol"
         append(os.environ["GITHUB_OUTPUT"],
-               f"eligible=true\nrequires_pr={requires_pr}\ncontext={context}\n")
+               f"eligible=true\nrequires_pr={requires_pr}\ncontext={context}\n"
+               f"docs_only={str(docs_only).lower()}\nagent_model={agent_model}\n")
+        append(os.environ["GITHUB_STEP_SUMMARY"], f"Admitted {REPOSITORY}#{number} with {agent_model}.\n")
     else:
         append(os.environ["GITHUB_STEP_SUMMARY"], "The issue is no longer eligible for this worker.\n")
         append(os.environ["GITHUB_OUTPUT"], "eligible=false\n")

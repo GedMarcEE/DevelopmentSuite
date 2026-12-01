@@ -55,6 +55,19 @@ class AgentLifecycleTest(unittest.TestCase):
             review("alice"), review("bob", "COMMENTED", ident=2),
         ], authorized))
 
+    def test_requests_approval_recommendation_once_per_revision(self):
+        marker = f"<!-- guiced-codex-review:{HEAD} -->"
+        comment = {"body": marker, "user": {"login": f"{APP}[bot]"}}
+        with patch.object(lifecycle, "api", side_effect=[[], None, [comment]]) as api:
+            for _ in range(2):
+                lifecycle.request_review(pull_request(), "token", APP)
+        writes = [call.kwargs["body"]["body"] for call in api.call_args_list
+                  if call.kwargs.get("method") == "POST"]
+        self.assertEqual(len(writes), 1)
+        self.assertTrue(writes[0].startswith("@codex review"))
+        self.assertIn("recommend approval", writes[0])
+        self.assertIn(marker, writes[0])
+
     def test_workflow_proof_is_current_and_latest(self):
         run = {
             "id": 1,

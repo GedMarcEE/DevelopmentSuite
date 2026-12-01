@@ -170,7 +170,9 @@ def request_review(pr, token, app_slug):
            for comment in comments):
         return
     api(path, token=token, method="POST", body={"body": (
-        "@codex review\n\nPlease review this revision and leave any findings for the maintainers.\n\n" + marker
+        "@codex review\n\nPlease review this revision and report any blocking findings. "
+        "If it is ready to merge, please recommend approval for the maintainer.\n\n"
+        + marker
     )})
     print(f"Requested Codex review for PR #{number}")
 

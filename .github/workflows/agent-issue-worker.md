@@ -80,6 +80,7 @@ safe-outputs:
     target-repo: GuicedEE/DevelopmentSuite
     base-branch: master
     title-prefix: "[Guiced agent] "
+    branch-prefix: gh-aw/
     max: 1
     draft: false
     auto-close-issue: false

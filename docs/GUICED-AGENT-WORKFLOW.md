@@ -1,0 +1,21 @@
+# GuicedEE agent workflow
+
+DevelopmentSuite pilots the NE1.World pickup, isolated issue worker, and PR lifecycle on `master`. It reads the Guiced MicroProfile TCK (#7), Native Image and Examples (#8), and Guiced Browser WebAssembly (#9) projects. The worker takes DevelopmentSuite issues for GuicedEE work. Issues owned by child repositories need those repositories to be onboarded first, even when the issues appear on these projects.
+
+## Issue pickup and review
+
+- Define one outcome, the affected Guiced paths, acceptance checks, and required inputs in the issue. Link blockers using GitHub issue dependencies. Set the project status to **Ready**, then add `agent-ready` to authorize pickup. Add `kind: implementation` for work that must produce a PR.
+- Pickup runs every 45 minutes and after green Guiced agent CI on the current `master` revision. It waits for existing agent PRs to merge. It selects up to two issues, including workers already queued or running, and verifies eligibility again before applying `agent-started`.
+- The worker runs acceptance checks in an isolated checkout. Use the [Guiced Maven endpoints](../GUICEDNET-PUBLISHING.md) for dependency resolution, `./mvnw` for Maven verification, and the repository's Docker fixture or packaging checks where relevant. The protected PR output permits GuicedEE paths, native verification tools, and documentation. Registry writes use the existing publishing workflows. The PR records the checks that ran and links the issue with a closing keyword when the acceptance criteria are complete.
+- The lifecycle requests Codex review for each revision with resolved threads. A human maintainer with write access must submit **Approve** on the current head. GitHub requires resolved conversations, approval after the last push, and a passing `Guiced agent workflow checks` check on an up-to-date branch. The merge job also checks the CI run's head and base plus the checks reported for the head commit. Changing the head or base can require a branch update, a new CI run, and fresh approval.
+- A blocked worker reports its blocker in Actions. Review the result and remove `agent-started` to requeue intentionally. Completed evidence-only work can leave its result in the worker summary. GitHub closes a linked issue when an approved PR with a closing keyword merges.
+
+## Activation
+
+The workflows use a GuicedEE-owned GitHub App installed on DevelopmentSuite. Give the App organization **Projects** read access and repository **Contents**, **Issues**, and **Pull requests** write access. Set the repository Actions variable `GUICED_AGENT_APP_ID` to the client ID, and configure `GUICED_AGENT_APP_PRIVATE_KEY` and `CODEX_API_KEY` as repository Actions secrets. Enable Codex reviews on the repository for optional advisory reviews.
+
+Keep the GitHub ruleset active on `master` with stale approvals dismissed, an independent approval required after the last push, review threads resolved, and the `Guiced agent workflow checks` status required with strict up-to-date enforcement. Keep the agent App out of the bypass list. Both pickup and reconciliation verify the review and check rules before proceeding.
+
+After the workflow files reach `master`, run **Dispatch ready Guiced issues** from the Actions tab to verify setup. Disable that workflow to pause pickup and **Review and merge Guiced agent pull requests** to pause automated merging.
+
+Regenerate the worker lock with `gh aw compile agent-issue-worker --strict` using gh-aw v1.2.2. Run the gate tests with `python3 -B -m unittest discover -s .github/ci -p 'test_agent_*.py'`.

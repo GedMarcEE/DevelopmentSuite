@@ -1,0 +1,24 @@
+name: Guiced agent CI
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('Guiced agent CI PR #{0} head {1} base {2}', github.event.pull_request.number, github.event.pull_request.head.sha, github.event.pull_request.base.sha) || format('Guiced agent CI {0}', github.sha) }}
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-checks:
+    name: Guiced agent workflow checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify pickup and merge policy
+        run: python3 -B -m unittest discover -s .github/ci -p 'test_agent_*.py'

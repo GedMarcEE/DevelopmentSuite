@@ -1,0 +1,118 @@
+"""Verify the approval and CI gates before GitHub API mutations."""
+import copy
+import importlib
+import unittest
+from unittest.mock import patch
+
+lifecycle = importlib.import_module("agent-pr-lifecycle")
+APP = "guiced-agent"
+HEAD = "a" * 40
+BASE = "b" * 40
+
+
+def pull_request():
+    repo = {"full_name": lifecycle.REPO}
+    return {
+        "number": 14,
+        "title": "[Guiced agent] Verify fixtures",
+        "user": {"login": f"{APP}[bot]"},
+        "state": "open",
+        "draft": False,
+        "mergeable": True,
+        "mergeable_state": "clean",
+        "head": {"repo": repo.copy(), "ref": "gh-aw/fixtures", "sha": HEAD},
+        "base": {"repo": repo.copy(), "ref": "master", "sha": BASE},
+    }
+
+
+def review(login, state="APPROVED", head=HEAD, ident=1):
+    return {"id": ident, "user": {"login": login}, "state": state, "commit_id": head}
+
+
+class AgentLifecycleTest(unittest.TestCase):
+    def test_eligibility_is_bound_to_the_app_and_repository(self):
+        pr = pull_request()
+        self.assertTrue(lifecycle.eligible(pr, APP))
+        for field, value in [
+            ("title", "Verify fixtures"),
+            ("user", {"login": "another-user"}),
+            ("head", {**pr["head"], "repo": {"full_name": "JWebMP/Examples"}}),
+            ("draft", True),
+        ]:
+            with self.subTest(field=field):
+                self.assertFalse(lifecycle.eligible({**pr, field: value}, APP))
+
+    def test_approval_must_be_independent_current_and_without_changes_requested(self):
+        pr = pull_request()
+        authorized = lambda login, _: login in {f"{APP}[bot]", "alice", "bob"}
+        self.assertFalse(lifecycle.approval(pr, [review(f"{APP}[bot]")], authorized))
+        self.assertFalse(lifecycle.approval(pr, [review("alice", head=BASE)], authorized))
+        self.assertFalse(lifecycle.approval(pr, [review("outsider")], authorized))
+        self.assertFalse(lifecycle.approval(pr, [
+            review("alice"), review("bob", "CHANGES_REQUESTED", ident=2),
+        ], authorized))
+        self.assertTrue(lifecycle.approval(pr, [
+            review("alice"), review("bob", "COMMENTED", ident=2),
+        ], authorized))
+
+    def test_workflow_proof_is_current_and_latest(self):
+        run = {
+            "id": 1,
+            "path": lifecycle.CI,
+            "status": "completed",
+            "conclusion": "success",
+            "event": "pull_request",
+            "head_repository": {"full_name": lifecycle.REPO},
+            "head_sha": HEAD,
+            "display_title": f"Guiced agent CI PR #14 head {HEAD} base {BASE}",
+            "pull_requests": [],
+        }
+        valid_checks = {"total_count": 1, "check_runs": [{"status": "completed", "conclusion": "success"}]}
+        with patch.object(lifecycle, "api", side_effect=[
+            {"workflow_runs": [run]}, valid_checks, {"total_count": 0},
+        ]):
+            self.assertTrue(lifecycle.current_pr_ci(pull_request()))
+        with patch.object(lifecycle, "api", return_value={
+            "workflow_runs": [run, {**run, "id": 2, "conclusion": "failure"}],
+        }):
+            self.assertFalse(lifecycle.current_pr_ci(pull_request()))
+        stale = copy.deepcopy(pull_request())
+        stale["base"]["sha"] = "c" * 40
+        with patch.object(lifecycle, "api", return_value={"workflow_runs": [run]}):
+            self.assertFalse(lifecycle.current_pr_ci(stale))
+        with patch.object(lifecycle, "api", side_effect=[
+            {"workflow_runs": [run]},
+            {"total_count": 1, "check_runs": [{"status": "in_progress"}]},
+            {"total_count": 0},
+        ]):
+            self.assertFalse(lifecycle.current_pr_ci(pull_request()))
+
+    def test_merge_uses_exact_head_after_final_base_verification(self):
+        pr = pull_request()
+        resolved = {"reviewDecision": "APPROVED", "reviewThreads": {"nodes": [{"isResolved": True}]}}
+        for current_base in (HEAD, BASE):
+            with (
+                self.subTest(current_base=current_base),
+                patch.object(lifecycle, "branch_gate", return_value=True),
+                patch.object(lifecycle, "api", side_effect=[
+                    [pr], pr, [review("alice")], pr, {"merged": True},
+                ]) as api,
+                patch.object(lifecycle, "threads", return_value=resolved),
+                patch.object(lifecycle, "request_review"),
+                patch.object(lifecycle, "current_pr_ci", return_value=True),
+                patch.object(lifecycle, "approved_reviewer", return_value=True),
+                patch.object(lifecycle, "base_head", return_value=current_base),
+            ):
+                lifecycle.reconcile("token", APP)
+                writes = [call for call in api.call_args_list if call.kwargs.get("method")]
+                if current_base == BASE:
+                    self.assertEqual(len(writes), 1)
+                    self.assertEqual(writes[0].kwargs["body"]["sha"], HEAD)
+                else:
+                    self.assertEqual(writes, [])
+
+    def test_missing_repository_rule_blocks_reconciliation(self):
+        with patch.object(lifecycle, "api", return_value=[]) as api:
+            with self.assertRaises(SystemExit):
+                lifecycle.reconcile("token", APP)
+            api.assert_called_once_with(f"repos/{lifecycle.REPO}/rules/branches/master")

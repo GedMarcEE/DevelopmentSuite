@@ -10,6 +10,12 @@ DevelopmentSuite pilots the NE1.World pickup, isolated issue worker, and PR life
 - The lifecycle asks Codex to review each revision with resolved threads and recommend approval when it is ready to merge. Submit **Approve** as `GedMarc` on the current head to trigger the merge workflow immediately. A second approval is optional. GitHub requires resolved conversations, approval after the last push, and a passing `Guiced agent workflow checks` check on an up-to-date branch. The merge job also checks the CI run's head and base plus the checks reported for the head commit. Changing the head or base can require a branch update, a new CI run, and fresh approval.
 - A blocked worker reports its blocker in Actions. Review the result and remove `agent-started` to requeue intentionally. Completed evidence-only work can leave its result in the worker summary. GitHub closes a linked issue when an approved PR with a closing keyword merges.
 
+## Model selection and cost
+
+Mark a Markdown-only issue with `agent-docs-only` to pilot `gpt-6-luna`. The worker rechecks that label during admission and records the selected model in the run summary. Other issues use `gpt-6.2-sol`. If the work requires code, build, workflow, or configuration changes, remove the docs label before intentionally requeuing it.
+
+`gpt-6.1-terra` checks the proposed patch before publication. Compare the worker and detection AIC in Actions against the initial Sol documentation runs, and review the resulting PRs before expanding the pilot. GitHub approval and merge checks use repository rules and CI evidence.
+
 ## Activation
 
 The workflows use a GuicedEE-owned GitHub App installed on DevelopmentSuite. Give the App organization **Projects** read access and repository **Contents**, **Issues**, and **Pull requests** write access. Set the repository Actions variable `GUICED_AGENT_APP_ID` to the client ID, and configure `GUICED_AGENT_APP_PRIVATE_KEY` as a repository Actions secret. Enable Codex reviews on the repository for optional advisory reviews.

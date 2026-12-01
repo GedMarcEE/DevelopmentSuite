@@ -45,7 +45,7 @@ class InventoryTest(unittest.TestCase):
             properties: (
                 "# Args=--initialize-at-build-time=Ignored\n"
                 "Args : --initialize-at-build-time=org.example.Early \\\n"
-                "    --initialize-at-run-time=org.example.Late\n"
+                "    -Dlabel=provider's -Dpath=provider\\\\ --initialize-at-run-time=org.example.Late\n"
                 "Other=--initialize-at-run-time=Ignored\n"
             ),
         })

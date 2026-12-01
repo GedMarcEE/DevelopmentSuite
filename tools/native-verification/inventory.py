@@ -6,7 +6,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import shlex
 from zipfile import BadZipFile, ZipFile
 
 
@@ -57,7 +56,7 @@ def initialization_options(data):
 
     args = unescape_property(args)
     return [
-        argument for argument in shlex.split(args)
+        argument for argument in re.split(r"\s+", args, flags=re.ASCII)
         if argument.partition("=")[0] in INITIALIZATION_OPTIONS
     ]
 

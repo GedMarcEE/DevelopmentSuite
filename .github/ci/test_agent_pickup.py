@@ -64,6 +64,32 @@ class AgentPickupTest(unittest.TestCase):
                 parent[keys[-1]] = value
                 self.assertFalse(pickup.matches(candidate))
 
+    def test_opted_in_dependency_pickup_waits_for_all_prerequisites(self):
+        candidate = item(number=29)
+        candidate["fieldValueByName"]["name"] = "Blocked"
+        issue = candidate["content"]
+        issue["labels"]["nodes"] = [{"name": pickup.UNBLOCKED_LABEL}]
+        self.assertFalse(pickup.matches(candidate), "Blocked work needs a tracked prerequisite")
+
+        issue["issueDependenciesSummary"] = {"blockedBy": 1, "totalBlockedBy": 2}
+        issue["blockedBy"]["totalCount"] = 2
+        issue["subIssuesSummary"] = {"total": 1, "completed": 0}
+        self.assertFalse(pickup.matches(candidate))
+
+        issue["issueDependenciesSummary"]["blockedBy"] = 0
+        self.assertFalse(pickup.matches(candidate), "An open sub-issue still gates pickup")
+        issue["subIssuesSummary"]["completed"] = 1
+        self.assertEqual(pickup.ready_items([candidate], {}), [candidate])
+
+        issue["blockedBy"]["totalCount"] = 1
+        self.assertFalse(pickup.matches(candidate), "Incomplete dependency evidence fails closed")
+        issue["blockedBy"]["totalCount"] = 2
+
+        for status in ("Backlog", "No Action", "In Progress", "In Review", "Done"):
+            with self.subTest(status=status):
+                candidate["fieldValueByName"]["name"] = status
+                self.assertFalse(pickup.matches(candidate))
+
     def test_dispatch_deduplicates_projects_and_counts_queued_workers(self):
         duplicate = item(number=3, priority="P0", project=7)
         other_author = item(number=4, priority="P0")

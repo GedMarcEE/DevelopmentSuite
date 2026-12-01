@@ -17,6 +17,7 @@ PROJECTS = (7, 8, 9)
 WORKER = "agent-issue-worker.lock.yml"
 READY_LABEL = "agent-ready"
 DOCS_ONLY_LABEL = "agent-docs-only"
+NATIVE_TOOLCHAIN_LABEL = "agent-native-toolchain"
 CLAIM_LABEL = "agent-started"
 MAX_WORKERS = 2
 ACTIVE_STATES = {"queued", "in_progress", "waiting", "requested", "pending"}
@@ -251,10 +252,12 @@ def verify():
         issue_labels = labels(issue)
         requires_pr = "true" if "kind: implementation" in issue_labels else "false"
         docs_only = DOCS_ONLY_LABEL in issue_labels
+        native_toolchain = NATIVE_TOOLCHAIN_LABEL in issue_labels and not docs_only
         agent_model = "gpt-6-luna" if docs_only else "gpt-6.2-sol"
         append(os.environ["GITHUB_OUTPUT"],
                f"eligible=true\nrequires_pr={requires_pr}\ncontext={context}\n"
-               f"docs_only={str(docs_only).lower()}\nagent_model={agent_model}\n")
+               f"docs_only={str(docs_only).lower()}\nagent_model={agent_model}\n"
+               f"native_toolchain={str(native_toolchain).lower()}\n")
         append(os.environ["GITHUB_STEP_SUMMARY"], f"Admitted {REPOSITORY}#{number} with {agent_model}.\n")
     else:
         append(os.environ["GITHUB_STEP_SUMMARY"], "The issue is no longer eligible for this worker.\n")

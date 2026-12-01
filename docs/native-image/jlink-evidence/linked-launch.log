@@ -1,0 +1,20 @@
++ timeout 30s <extracted-linked-image>/bin/example
+[2026-11-30 19:18:14.967] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🚀 Starting up Guice Context and initializing dependency injection framework
+[2026-11-30 19:18:14.970] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - ✅ Guice configuration completed in 0ms with 1 configurators applied
+[2026-11-30 19:18:14.973] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🚀 Initializing ClassGraph scanner for dependency discovery
+[2026-11-30 19:18:15.029] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - ✅ Classpath scan completed successfully in 53ms
+[2026-11-30 19:18:15.030] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🚀 Initializing pre-startup services
+[2026-11-30 19:18:15.216] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🎉 Pre-startup initialization completed in 185ms - Success: 3, Failed: 0
+[2026-11-30 19:18:15.220] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🔧 Creating Guice injector with 5 modules
+[2026-11-30 19:18:15.401] [c.g.v.s.VerticleBuilder                 ] [-application-startup] [INFO ] - Deploying Global Verticle:  - global-worker-pool
+[PostStartup] Guiced injector is ready!
+[2026-11-30 19:18:15.426] [c.g.g.GuiceContext                      ] [x-eventloop-thread-1] [INFO ] - 🎉 Post-startup initialization setup completed in 49ms
+[2026-11-30 19:18:15.426] [c.g.g.GuiceContext                      ] [x-eventloop-thread-1] [INFO ] - 🎉 Dependency injection system initialized successfully in 460ms - All services loaded and ready
+Started in 794ms
+Hello, World!
+[2026-11-30 19:18:15.427] [c.g.g.GuiceContext                      ] [main                ] [INFO ] - 🛑 Starting Guice Context shutdown and resource cleanup
+[2026-11-30 19:18:15.427] [c.g.g.JobService                        ] [main                ] [INFO ] - Destroying all running jobs...
+[2026-11-30 19:18:15.427] [c.g.g.JobService                        ] [main                ] [INFO ] - All jobs destroyed
+[2026-11-30 19:18:15.445] [c.g.v.a.VertxAuthPreDestroy             ] [main                ] [INFO ] - Cleaning up Vert.x auth state
+[2026-11-30 19:18:15.446] [c.g.g.GuiceContext                      ] [main                ] [INFO ] - 📊 Pre-destroy services execution completed - Success: 3, Failed: 0
+[2026-11-30 19:18:15.446] [c.g.g.GuiceContext                      ] [main                ] [INFO ] - 🎉 Guice Context shutdown completed in 18ms

@@ -1,0 +1,1 @@
+Temporary images and launch directories removed. Exit status 0.

@@ -85,13 +85,19 @@ class AgentPickupTest(unittest.TestCase):
         self.assertEqual(active, {31: "guiced agent work #3", 32: "guiced agent work #3"})
         self.assertEqual(pickup.ready_items([item(number=1)], active), [])
 
-    def test_admission_selects_luna_only_for_the_documentation_label(self):
-        for docs_only, model in ((False, "gpt-6.2-sol"), (True, "gpt-6-luna")):
+    def test_admission_selects_model_and_toolchain_from_labels(self):
+        for docs_only, wants_native, model, native_toolchain in (
+            (False, False, "gpt-6.2-sol", False),
+            (False, True, "gpt-6.2-sol", True),
+            (True, True, "gpt-6-luna", False),
+        ):
             candidate = item()
             candidate["content"]["title"] = "Documentation change"
-            candidate["issue"] = {"body": "Use gpt-6-luna to implement this change."}
+            candidate["issue"] = {"body": "Use gpt-6-luna and the native toolchain."}
             if docs_only:
                 candidate["content"]["labels"]["nodes"].append({"name": pickup.DOCS_ONLY_LABEL})
+            if wants_native:
+                candidate["content"]["labels"]["nodes"].append({"name": pickup.NATIVE_TOOLCHAIN_LABEL})
             env = {
                 "ISSUE_NUMBER": "1",
                 "PROJECT_ITEM": candidate["id"],
@@ -100,7 +106,7 @@ class AgentPickupTest(unittest.TestCase):
                 "GITHUB_STEP_SUMMARY": "summary",
             }
             with (
-                self.subTest(docs_only=docs_only),
+                self.subTest(docs_only=docs_only, wants_native=wants_native),
                 patch.dict(os.environ, env),
                 patch.object(pickup, "GitHub") as github,
                 patch.object(pickup, "append") as append,
@@ -110,6 +116,7 @@ class AgentPickupTest(unittest.TestCase):
                 output = append.call_args_list[0].args[1].splitlines()
                 self.assertIn(f"agent_model={model}", output)
                 self.assertIn(f"docs_only={str(docs_only).lower()}", output)
+                self.assertIn(f"native_toolchain={str(native_toolchain).lower()}", output)
 
     def test_compiled_worker_passes_admission_model_and_pins_detection(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows" / pickup.WORKER

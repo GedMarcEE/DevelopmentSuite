@@ -2,7 +2,9 @@ name: Native verification fixtures
 
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
+    branches-ignore: [master]
     paths:
       - '.github/workflows/native-fixtures.yml'
       - 'tools/native-fixtures/**'

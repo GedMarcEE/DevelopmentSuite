@@ -32,3 +32,30 @@ python3 -B tools/native-verification/run.py scenario.json \
 The runner provides `NATIVE_INPUT`, `NATIVE_CANDIDATE_REVISION` and `NATIVE_SCENARIO_DIR`. Start test services on loopback with leased ports. A fixture wrapper can allocate a port, start a service, run the verifier with `--env FIXTURE_PORT`, and tear down the service on exit. Use a separate evidence directory per scenario. Explicitly forwarded environment values and credentials embedded in URLs are redacted from logs. Use disposable fixture credentials and keep production secrets outside scenario arguments.
 
 Retained `result.json` and stage logs record the run ID, candidate and input digest, commands, native builder version, exit statuses, timeouts, assertion, artifact digests and cleanup. Build outputs remain in the temporary workspace until cleanup.
+
+## Inventory packaged Native Image metadata
+
+Pass the candidate JAR already exported by the pinned toolchain and any local
+dependency JARs copied from a resolved workload classpath. The command uses
+Python 3's standard library and runs offline.
+
+```sh
+python3 -B tools/native-verification/inventory.py \
+  candidate-evidence/guiced-client.jar /path/to/workload/provider.jar \
+  > native-metadata-inventory.json
+```
+
+The JSON lists each input by filename and SHA-256, including archives with
+an empty resource list. Archives are sorted by filename and digest, so
+reordering inputs produces the same report. The digest distinguishes
+same-named archives with different contents. Resource paths retain the full
+`META-INF/native-image/` prefix and any provider subdirectories, including
+paths to unified reachability metadata and legacy configuration files.
+
+Each `native-image.properties` resource includes the explicit
+`--initialize-at-build-time` and `--initialize-at-run-time` arguments found in
+its `Args` property. The inventory reports those flags as written, without
+expanding placeholders or resolving precedence between sources. Effective
+configuration also depends on builder defaults, command-line options, Java
+feature registrations, and externally supplied metadata. Issue #24 tracks
+verification of that configuration against the pinned builder and workload.

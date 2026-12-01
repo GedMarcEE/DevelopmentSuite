@@ -44,6 +44,8 @@ Do not publish proprietary or private artifacts into these public repositories.
 
 ## GitHub Actions
 
+See the [Guiced agent workflow](docs/GUICED-AGENT-WORKFLOW.md) for issue pickup, required verification, and PR review.
+
 The public GuicedEE Maven submodule workflows publish snapshots to [maven.guiced.net/snapshots](https://maven.guiced.net/snapshots/) on pushes to `main`, or to `master` where it is still the default branch. Maven checks each project's version, including individual reactor projects. Snapshot jobs require the `GUICEDNET_PUBLISH_CONFIG` Actions secret in the calling repository. Roll out the reusable workflows in `GuicedEE/Workflows` before the submodule callers.
 
 Manual GuicedEE publish jobs use the same gateway for snapshots or releases. Maven Central releases keep their existing workflow. The reusable workflows also support an optional additional upload to maven.guiced.net from other public repositories. Callers with explicit secret mappings pass the optional `GUICEDNET_PUBLISH_CONFIG` Actions secret to enable it. Guiced callers using `secrets: inherit` receive the secret from their repository.

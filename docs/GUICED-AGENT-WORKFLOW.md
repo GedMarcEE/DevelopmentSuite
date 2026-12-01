@@ -12,7 +12,9 @@ DevelopmentSuite pilots the NE1.World pickup, isolated issue worker, and PR life
 
 ## Activation
 
-The workflows use a GuicedEE-owned GitHub App installed on DevelopmentSuite. Give the App organization **Projects** read access and repository **Contents**, **Issues**, and **Pull requests** write access. Set the repository Actions variable `GUICED_AGENT_APP_ID` to the client ID, and configure `GUICED_AGENT_APP_PRIVATE_KEY` and `CODEX_API_KEY` as repository Actions secrets. Enable Codex reviews on the repository for optional advisory reviews.
+The workflows use a GuicedEE-owned GitHub App installed on DevelopmentSuite. Give the App organization **Projects** read access and repository **Contents**, **Issues**, and **Pull requests** write access. Set the repository Actions variable `GUICED_AGENT_APP_ID` to the client ID, and configure `GUICED_AGENT_APP_PRIVATE_KEY` as a repository Actions secret. Enable Codex reviews on the repository for optional advisory reviews.
+
+Supply `CODEX_API_KEY` through a GuicedEE organization Actions secret available to DevelopmentSuite or through a DevelopmentSuite repository Actions secret. If both secrets exist, GitHub uses the repository secret. See [GitHub's Actions secrets reference](https://docs.github.com/en/actions/reference/security/secrets).
 
 Keep the GitHub ruleset active on `master` with stale approvals dismissed, an independent approval required after the last push, review threads resolved, and the `Guiced agent workflow checks` status required with strict up-to-date enforcement. Keep the agent App out of the bypass list. Both pickup and reconciliation verify the review and check rules before proceeding.
 

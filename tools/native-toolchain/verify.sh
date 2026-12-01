@@ -6,6 +6,11 @@ repo_dir=$(cd "$tools_dir/../.." && pwd)
 candidate_dir=$(cd "${1:?candidate checkout required}" && pwd)
 mkdir -p "${2:?evidence directory required}"
 evidence_dir=$(cd "$2" && pwd)
+export_client=${3:-}
+if [[ -n "$export_client" && "$export_client" != --export-client ]]; then
+    printf 'Unknown option: %s\n' "$export_client" >&2
+    exit 2
+fi
 expected_commit=$(<"$tools_dir/candidate.txt")
 actual_commit=$(git -C "$candidate_dir" rev-parse HEAD)
 
@@ -42,9 +47,7 @@ run() {
     "$@"
 }
 
-graal_archive='graalvm-community-jdk-25i6-25.0.5.1_linux-x64_bin.tar.gz'
-graal_sha256='d792848db26f1602f0a5cf2cd9279d9a652d32ab450d891ce616c9ca67e359d0'
-mkdir "$scratch/graal" "$scratch/maven-home" "$scratch/repository"
+mkdir "$scratch/maven-home" "$scratch/repository"
 export JAVA_HOME="$scratch/graal"
 export PATH="$JAVA_HOME/bin:$PATH"
 export MAVEN_USER_HOME="$scratch/maven-home"
@@ -69,15 +72,19 @@ run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-GuicedEE/
     if command -v dpkg-query >/dev/null; then
         run dpkg-query -W gcc binutils libc6-dev zlib1g-dev
     fi
-    run curl --fail --silent --show-error --location --retry 3 \
-        "https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.6.5.1/$graal_archive" \
-        --output "$scratch/$graal_archive"
-    printf '%s  %s\n' "$graal_sha256" "$scratch/$graal_archive" | sha256sum --check
-    run tar -xzf "$scratch/$graal_archive" --strip-components=1 -C "$scratch/graal"
+    run "$tools_dir/install-graal.sh" "$JAVA_HOME"
     run java -version
     run javac -version
     run native-image --version
-    run "$repo_dir/mvnw" --version
+    for attempt in 1 2 3; do
+        if run "$repo_dir/mvnw" --version; then
+            break
+        fi
+        if [[ "$attempt" == 3 ]]; then
+            exit 1
+        fi
+        sleep "$((attempt * 5))"
+    done
 } 2>&1 | tee "$evidence_dir/toolchain.log"
 
 git -C "$candidate_dir" submodule status --recursive > "$evidence_dir/submodules.txt"
@@ -119,3 +126,12 @@ cp target/candidate-smoke-1.jar "$evidence_dir/"
 run timeout 30s java -cp 'target/candidate-smoke-1.jar:lib/*' net.guiced.smoke.CandidateSmoke \
     2>&1 | tee "$evidence_dir/launch.log"
 grep -Fxq 'CANDIDATE_SMOKE_OK Guiced JWebMP EntityAssist ActivityMaster' "$evidence_dir/launch.log"
+
+if [[ "$export_client" == --export-client ]]; then
+    client_jars=(lib/client-*.jar)
+    if [[ ${#client_jars[@]} != 1 || ! -f ${client_jars[0]} ]]; then
+        echo 'Expected exactly one Guiced client JAR in the candidate dependencies.' >&2
+        exit 1
+    fi
+    cp "${client_jars[0]}" "$evidence_dir/guiced-client.jar"
+fi

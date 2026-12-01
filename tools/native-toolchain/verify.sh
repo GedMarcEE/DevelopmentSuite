@@ -76,16 +76,14 @@ run_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-GuicedEE/
     run java -version
     run javac -version
     run native-image --version
-    for attempt in 1 2 3; do
-        if run "$repo_dir/mvnw" --version; then
-            break
-        fi
-        if [[ "$attempt" == 3 ]]; then
-            exit 1
-        fi
-        sleep "$((attempt * 5))"
-    done
 } 2>&1 | tee "$evidence_dir/toolchain.log"
+
+if ! run "$repo_dir/mvnw" --version 2>&1 | tee -a "$evidence_dir/toolchain.log"; then
+    # The wrapper still verifies the pinned checksum when using the alternate Central host.
+    export MVNW_REPOURL=https://repo1.maven.org/maven2
+    printf 'Retry the Maven distribution from %s.\n' "$MVNW_REPOURL" | tee -a "$evidence_dir/toolchain.log"
+    run "$repo_dir/mvnw" --version 2>&1 | tee -a "$evidence_dir/toolchain.log"
+fi
 
 git -C "$candidate_dir" submodule status --recursive > "$evidence_dir/submodules.txt"
 if grep -qE '^[-+U]' "$evidence_dir/submodules.txt"; then

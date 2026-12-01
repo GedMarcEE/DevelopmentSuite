@@ -4,7 +4,7 @@ Each scenario supplies a JVM build, native-image build, and launch assertion. On
 
 ## Run the controls
 
-Use the pinned GraalVM and candidate build in the [toolchain smoke instructions](../native-toolchain/README.md). The following commands start with a clean recursive checkout at the revision in [candidate.txt](../native-toolchain/candidate.txt). The candidate build exports the Guiced client JAR as the input for both controls.
+Use the pinned GraalVM and candidate build in the [toolchain smoke instructions](../native-toolchain/README.md). The following commands start with a clean recursive checkout at the revision in [candidate.txt](../native-toolchain/candidate.txt). The candidate build exports the Guiced client JAR for the controls.
 
 ```sh
 tools/native-toolchain/verify.sh /path/to/disposable-candidate candidate-evidence --export-client
@@ -12,9 +12,12 @@ tools/native-toolchain/install-graal.sh .verification-graalvm
 tools/native-verification/control/check-controls.sh \
   candidate-evidence/guiced-client.jar "$(cat tools/native-toolchain/candidate.txt)" \
   .verification-graalvm verification-evidence
+tools/native-verification/control/check-metadata.sh \
+  candidate-evidence/guiced-client.jar "$(cat tools/native-toolchain/candidate.txt)" \
+  .verification-graalvm metadata-evidence
 ```
 
-The positive control exercises the candidate's `Pair` through the JVM and a compiled native executable. The second control requires an impossible output marker and checks that verification fails at the launch assertion after both builds pass. The [hosted workflow](../../.github/workflows/native-verification.yml) runs both controls and uploads their evidence.
+The positive control exercises the candidate's `Pair` through the JVM and a compiled native executable. The second control requires an impossible output marker and checks that verification fails at the launch assertion after both builds pass. The metadata control uses a runtime method name with exact reachability metadata. The first native image must reject reflective `Pair#getKey()` access with exit 172 and a `MissingReflectionRegistrationError`. Restoring that one method registration must make the same lookup pass. The [hosted workflow](../../.github/workflows/native-verification.yml) uploads the logs, artifact hashes and cleanup results for all controls.
 
 ## Define a scenario
 

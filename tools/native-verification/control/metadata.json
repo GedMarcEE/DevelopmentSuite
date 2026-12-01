@@ -1,0 +1,21 @@
+{
+  "name": "candidate-pair-metadata-restored",
+  "steps": {
+    "jvm_build": {
+      "argv": ["bash", "-ec", "javac -cp \"$NATIVE_INPUT\" -d classes \"$NATIVE_SCENARIO_DIR/MetadataControl.java\"; jar --create --file control.jar -C classes .; exec java -cp \"control.jar:$NATIVE_INPUT\" MetadataControl getKey"],
+      "timeout_seconds": 30,
+      "artifact": "control.jar",
+      "expected_output": "NATIVE_METADATA_CONTROL_OK"
+    },
+    "image_build": {
+      "argv": ["bash", "-c", "exec native-image --no-fallback --exact-reachability-metadata -Ob --parallelism=2 -J-Xmx4g -cp \"control.jar:$NATIVE_INPUT:$NATIVE_SCENARIO_DIR/metadata\" MetadataControl -o control"],
+      "timeout_seconds": 600,
+      "artifact": "control"
+    },
+    "launch": {
+      "argv": ["./control", "-XX:MissingRegistrationReportingMode=Exit", "getKey"],
+      "timeout_seconds": 15,
+      "expected_output": "NATIVE_METADATA_CONTROL_OK"
+    }
+  }
+}

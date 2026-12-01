@@ -58,6 +58,8 @@ jobs:
           verification/tools/native-toolchain/install-graal.sh "$graalvm"
           verification/tools/native-verification/control/check-controls.sh \
             native-evidence/input/guiced-client.jar "$CANDIDATE_REVISION" "$graalvm" native-evidence/controls
+          verification/tools/native-verification/control/check-metadata.sh \
+            native-evidence/input/guiced-client.jar "$CANDIDATE_REVISION" "$graalvm" native-evidence/metadata
 
       - name: Upload verification evidence
         if: always()

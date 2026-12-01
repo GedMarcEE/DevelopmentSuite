@@ -155,15 +155,25 @@ jobs:
         env:
           CLAIM_TOKEN: ${{ steps.claim-token.outputs.token }}
         run: python3 .github/ci/agent-pickup.py claim
+  # Partial reruns can reuse successful jobs and their outputs from an earlier attempt.
   activation:
     needs: [admit]
-    if: needs.admit.outputs.eligible == 'true'
+    if: (github.run_attempt == 1 || github.triggering_actor == 'GedMarc') && needs.admit.outputs.eligible == 'true'
   agent:
     needs: [admit]
+    if: github.run_attempt == 1 || github.triggering_actor == 'GedMarc'
+  detection:
+    if: github.run_attempt == 1 || github.triggering_actor == 'GedMarc'
+  safe_outputs:
+    if: github.run_attempt == 1 || github.triggering_actor == 'GedMarc'
+  conclusion:
+    if: github.run_attempt == 1 || github.triggering_actor == 'GedMarc'
   verify_implementation_outcome:
     name: Verify implementation outcome
     needs: [admit, safe_outputs]
-    if: ${{ !cancelled() && needs.admit.outputs.eligible == 'true' && needs.admit.outputs.requires_pr == 'true' }}
+    if: >-
+      ${{ !cancelled() && (github.run_attempt == 1 || github.triggering_actor == 'GedMarc') &&
+      needs.admit.outputs.eligible == 'true' && needs.admit.outputs.requires_pr == 'true' }}
     runs-on: ubuntu-slim
     timeout-minutes: 2
     permissions: {}

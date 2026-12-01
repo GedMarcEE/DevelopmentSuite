@@ -1,6 +1,7 @@
 """Exercise the Guiced project and concurrency boundaries."""
 import importlib
 from pathlib import Path
+import re
 import unittest
 from unittest.mock import Mock
 
@@ -91,3 +92,18 @@ class AgentPickupTest(unittest.TestCase):
             & set(workflow.read_text().splitlines()),
             "The compiled workflow must quote its issue-specific run name.",
         )
+
+    def test_every_compiled_worker_job_checks_the_rerun_actor(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows" / pickup.WORKER
+        jobs = workflow.read_text().split("\njobs:\n", 1)[1]
+        for job in ("admit", "activation", "agent", "detection", "safe_outputs", "conclusion",
+                    "verify_implementation_outcome"):
+            with self.subTest(job=job):
+                block = re.search(rf"^  {job}:\n(.*?)(?=^  \w+:|\Z)", jobs, re.M | re.S)
+                self.assertIsNotNone(block)
+                condition = re.search(r"^    if:[^\n]*(?:\n      [^\n]*)*", block[1], re.M)
+                self.assertIsNotNone(condition)
+                self.assertIn(
+                    "github.run_attempt == 1 || github.triggering_actor == 'GedMarc'",
+                    " ".join(condition[0].split()),
+                )

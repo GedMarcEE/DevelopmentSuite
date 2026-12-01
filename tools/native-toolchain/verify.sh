@@ -132,4 +132,7 @@ if [[ "$export_client" == --export-client ]]; then
         exit 1
     fi
     cp "${client_jars[0]}" "$evidence_dir/guiced-client.jar"
+    python3 -B "$repo_dir/tools/native-verification/inventory.py" lib/*.jar \
+        > "$scratch/native-metadata-inventory.json"
+    mv "$scratch/native-metadata-inventory.json" "$evidence_dir/"
 fi

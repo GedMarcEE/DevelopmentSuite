@@ -35,7 +35,16 @@ Retained `result.json` and stage logs record the run ID, candidate and input dig
 
 ## Inventory packaged Native Image metadata
 
-Pass the candidate JAR already exported by the pinned toolchain and any local
+The hosted workflow uploads `input/native-metadata-inventory.json` with
+`input/runtime-dependencies.txt` and `input/sha256.txt`. With `--export-client`,
+the smoke build inventories the runtime dependency JARs Maven copies into its
+scratch `lib/` directory before cleanup. These are the JARs loaded through
+`lib/*` on the JVM smoke classpath. Match each inventory entry to its
+`lib/<filename>` line in `sha256.txt` by filename and hash. The dependency
+tree supplies the Maven coordinates and relationships. The smoke application
+JAR is the other classpath entry and has its own checksum in `sha256.txt`.
+
+For a manual inventory, pass the exported candidate JAR and any local
 dependency JARs copied from a resolved workload classpath. The command uses
 Python 3's standard library and runs offline.
 

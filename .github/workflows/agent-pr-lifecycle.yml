@@ -1,7 +1,7 @@
 name: Review and merge Guiced agent pull requests
 on:
   workflow_run:
-    workflows: [Guiced agent CI]
+    workflows: [Guiced agent CI, Guiced agent approval]
     types: [completed]
     branches: [master, 'gh-aw/**', 'signed/**']
   schedule:
@@ -19,7 +19,9 @@ jobs:
       github.repository == 'GuicedEE/DevelopmentSuite' &&
       github.ref == 'refs/heads/master' && vars.GUICED_AGENT_APP_ID != '' &&
       (github.run_attempt == 1 || github.triggering_actor == 'GedMarc') &&
-      (github.event_name != 'workflow_dispatch' || github.actor_id == '5367513')
+      (github.event_name != 'workflow_dispatch' || github.actor_id == '5367513') &&
+      (github.event_name != 'workflow_run' ||
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

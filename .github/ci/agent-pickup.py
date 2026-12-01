@@ -16,6 +16,7 @@ ISSUE_AUTHOR_ID = 5367513  # GedMarc
 PROJECTS = (7, 8, 9)
 WORKER = "agent-issue-worker.lock.yml"
 READY_LABEL = "agent-ready"
+UNBLOCKED_LABEL = "agent-when-unblocked"
 DOCS_ONLY_LABEL = "agent-docs-only"
 NATIVE_TOOLCHAIN_LABEL = "agent-native-toolchain"
 CLAIM_LABEL = "agent-started"
@@ -123,7 +124,7 @@ def matches(item):
     if project["owner"].get("login", "").casefold() != OWNER.casefold() or project["number"] not in PROJECTS:
         return False
     issue = item["content"]
-    if not issue or issue.get("state") != "OPEN" or (item["fieldValueByName"] or {}).get("name") != "Ready":
+    if not issue or issue.get("state") != "OPEN":
         return False
     if (issue.get("author") or {}).get("databaseId") != ISSUE_AUTHOR_ID:
         return False
@@ -134,9 +135,15 @@ def matches(item):
     issue_labels = labels(issue)
     deps = issue["issueDependenciesSummary"]
     children = issue["subIssuesSummary"]
+    status = (item["fieldValueByName"] or {}).get("name")
+    ready = status == "Ready" and READY_LABEL in issue_labels
+    after_prerequisites = (
+        status in {"Ready", "Blocked"} and UNBLOCKED_LABEL in issue_labels
+        and (deps["totalBlockedBy"] > 0 or children["total"] > 0)
+    )
     return (
         not issue["labels"]["pageInfo"]["hasNextPage"]
-        and READY_LABEL in issue_labels and CLAIM_LABEL not in issue_labels
+        and (ready or after_prerequisites) and CLAIM_LABEL not in issue_labels
         and "kind: operations" not in issue_labels
         and deps["blockedBy"] == 0 and issue["blockedBy"]["totalCount"] == deps["totalBlockedBy"]
         and children["total"] == children["completed"]

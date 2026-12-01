@@ -94,7 +94,10 @@ safe-outputs:
     github-token-for-extra-empty-commit: none
 jobs:
   admit:
-    if: github.repository == 'GuicedEE/DevelopmentSuite' && github.ref == 'refs/heads/master' && github.actor == 'github-actions[bot]'
+    if: >-
+      github.repository == 'GuicedEE/DevelopmentSuite' && github.ref == 'refs/heads/master' &&
+      github.actor == 'github-actions[bot]' &&
+      (github.run_attempt == 1 || github.triggering_actor == 'GedMarc')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

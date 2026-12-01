@@ -17,6 +17,7 @@ def item(number=1, priority="P1", project=8):
         "content": {
             "number": number,
             "state": "OPEN",
+            "author": {"databaseId": pickup.ISSUE_AUTHOR_ID},
             "repository": {
                 "nameWithOwner": "GuicedEE/DevelopmentSuite",
                 "isArchived": False,
@@ -43,6 +44,9 @@ class AgentPickupTest(unittest.TestCase):
             (("fieldValueByName", "name"), "Blocked"),
             (("content", "repository", "nameWithOwner"), "GuicedEE/Examples"),
             (("content", "repository", "nameWithOwner"), "JWebMP/Examples"),
+            (("content", "author"), {"databaseId": 1}),
+            (("content", "author"), {}),
+            (("content", "author"), None),
             (("content", "labels", "nodes"), []),
             (("content", "labels", "nodes"), [{"name": "agent-ready"}, {"name": "agent-started"}]),
             (("content", "issueDependenciesSummary", "blockedBy"), 1),
@@ -60,7 +64,9 @@ class AgentPickupTest(unittest.TestCase):
 
     def test_dispatch_deduplicates_projects_and_counts_queued_workers(self):
         duplicate = item(number=3, priority="P0", project=7)
-        candidates = [item(number=1), item(number=3), duplicate, item(number=2, priority="P2")]
+        other_author = item(number=4, priority="P0")
+        other_author["content"]["author"]["databaseId"] = 1
+        candidates = [item(number=1), item(number=3), duplicate, item(number=2, priority="P2"), other_author]
         self.assertEqual(pickup.ready_items(candidates, {}), [duplicate, item(number=1)])
         active = {31: "guiced agent work #3"}
         self.assertEqual(pickup.ready_items(candidates, active), [item(number=1)])

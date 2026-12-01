@@ -1,6 +1,6 @@
 # GuicedEE agent workflow
 
-DevelopmentSuite pilots the NE1.World pickup, isolated issue worker, and PR lifecycle on `master`. It reads the Guiced MicroProfile TCK (#7), Native Image and Examples (#8), and Guiced Browser WebAssembly (#9) projects. The worker takes DevelopmentSuite issues for GuicedEE work. Issues owned by child repositories need those repositories to be onboarded first, even when the issues appear on these projects.
+DevelopmentSuite pilots the NE1.World pickup, isolated issue worker, and PR lifecycle on `master`. It reads the Guiced MicroProfile TCK (#7), Native Image and Examples (#8), and Guiced Browser WebAssembly (#9) projects. The dispatcher and worker accept GuicedEE work from DevelopmentSuite issues created by `GedMarc`. Issues owned by child repositories need those repositories to be onboarded first, even when the issues appear on these projects.
 
 ## Issue pickup and review
 
@@ -16,6 +16,6 @@ The workflows use a GuicedEE-owned GitHub App installed on DevelopmentSuite. Giv
 
 Keep the GitHub ruleset active on `master` with stale approvals dismissed, an independent approval required after the last push, review threads resolved, and the `Guiced agent workflow checks` status required with strict up-to-date enforcement. Keep the agent App out of the bypass list. Both pickup and reconciliation verify the review and check rules before proceeding.
 
-After the workflow files reach `master`, run **Dispatch ready Guiced issues** from the Actions tab to verify setup. Disable that workflow to pause pickup and **Review and merge Guiced agent pull requests** to pause automated merging.
+After the workflow files reach `master`, `GedMarc` can run **Dispatch ready Guiced issues** from the Actions tab to verify setup. Manual pickup, merge reconciliation, and reruns are restricted to `GedMarc`. GitHub Actions handles scheduled runs and the post-CI handoff. Disable that workflow to pause pickup and **Review and merge Guiced agent pull requests** to pause automated merging.
 
 Regenerate the worker lock with `gh aw compile agent-issue-worker --strict` using gh-aw v1.2.2. Run the gate tests with `python3 -B -m unittest discover -s .github/ci -p 'test_agent_*.py'`.

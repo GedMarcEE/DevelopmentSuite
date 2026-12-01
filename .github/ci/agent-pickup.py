@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 OWNER = "GuicedEE"
 REPOSITORY = f"{OWNER}/DevelopmentSuite"
 BASE = "master"
+ISSUE_AUTHOR_ID = 5367513  # GedMarc
 PROJECTS = (7, 8, 9)
 WORKER = "agent-issue-worker.lock.yml"
 READY_LABEL = "agent-ready"
@@ -32,6 +33,7 @@ ITEM_FIELDS = """
   content {
     ... on Issue {
       number state title
+      author { ... on User { databaseId } }
       repository { nameWithOwner isArchived defaultBranchRef { name } }
       labels(first: 100) { nodes { name } pageInfo { hasNextPage } }
       issueDependenciesSummary { blockedBy totalBlockedBy }
@@ -120,6 +122,8 @@ def matches(item):
         return False
     issue = item["content"]
     if not issue or issue.get("state") != "OPEN" or (item["fieldValueByName"] or {}).get("name") != "Ready":
+        return False
+    if (issue.get("author") or {}).get("databaseId") != ISSUE_AUTHOR_ID:
         return False
     repo = issue["repository"]
     if (repo["isArchived"] or repo["nameWithOwner"].casefold() != REPOSITORY.casefold()

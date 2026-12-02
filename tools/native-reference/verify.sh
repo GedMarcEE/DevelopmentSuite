@@ -14,7 +14,11 @@ examples="$candidate/GuicedEE/examples"
 mode=${4:-reference}
 case "$mode" in
     reference) ;;
-    shared) [[ -n $scope_examples ]] || { echo "Shared verification needs an Examples checkout." >&2; exit 1; } ;;
+    shared)
+        [[ -n $scope_examples ]] || { echo "Shared verification needs an Examples checkout." >&2; exit 1; }
+        provider=$(cd "${5:?Specify the Vert.x provider checkout for shared verification}" && pwd)
+        [[ -z $(git -C "$provider" status --porcelain --untracked-files=no) ]] || { echo "Provider checkout has tracked edits." >&2; exit 1; }
+        ;;
     *) echo "Unknown verification mode: $mode" >&2; exit 1 ;;
 esac
 
@@ -110,6 +114,8 @@ for suite in JvmCompatibilityTest AheadOfTimeEnhancerTest LocalScopeTest; do
 done
 
 if [[ $mode == shared ]]; then
+    git -C "$provider" rev-parse HEAD > "$evidence/vertx-revision.txt"
+    log_run vertx-provider.log "${maven[@]}" -Dgpg.skip=true -Dmaven.javadoc.skip=true -f "$provider/pom.xml" clean install
     mkdir "$scratch/bin"
     export PREFLIGHT_MVNW="$suite_tools/mvnw"
     export PREFLIGHT_SETTINGS="$suite_tools/tools/native-toolchain/central-settings.xml"
@@ -125,12 +131,9 @@ WRAPPER
     for family in Inject Rest; do
         target="$family/NativeImage"
         mkdir "$evidence/$family"
-        opts=(--native-option=--verbose)
-        if [[ $family == Inject ]]; then
-            opts+=(--native-option=--exact-reachability-metadata=com.guicedee.examples)
-        fi
         log_run "$family/build.log" python3 -B tools/native-image/build.py "$target" \
-            --inputs-file "$evidence/$family/inputs.json" "${opts[@]}"
+            --inputs-file "$evidence/$family/inputs.json" --native-option=--verbose \
+            --native-option=--exact-reachability-metadata=com.guicedee.examples
         tar -C "$target/target/native-image" -czf "$evidence/$family/linux-x86_64.tar.gz" .
         (cd "$evidence/$family" && sha256sum linux-x86_64.tar.gz > sha256.txt)
     done

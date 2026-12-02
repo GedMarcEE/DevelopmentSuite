@@ -39,13 +39,13 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def run_inject(executable, evidence, discovery="spi", scoped=False):
+def run_inject(executable, evidence, discovery="spi", scoped=False, explicit_property=False):
     name = "inject-scope" if scoped else f"inject-{discovery}"
     log = evidence / f"{name}.log"
     with tempfile.TemporaryDirectory(prefix=f"{name}-") as scratch, log.open("w") as stream:
         env = runtime_environment(scratch, discovery)
         command = [str(executable)]
-        if discovery == "scan":
+        if explicit_property:
             command.append("-DGUICEDEE_DISCOVERY_MODE=scan")
         result = subprocess.run(
             command, cwd=scratch, env=env, stdout=stream, stderr=subprocess.STDOUT,
@@ -77,15 +77,18 @@ def wait_for_listener(process, log):
     raise RuntimeError(f"REST did not report a loopback listener. See {log}")
 
 
-def run_rest(executable, evidence):
+def run_rest(executable, evidence, exact=False):
     log = evidence / "rest-spi.log"
     with tempfile.TemporaryDirectory(prefix="rest-spi-") as scratch, log.open("w") as stream:
         env = runtime_environment(scratch)
         env.update(HTTP_ENABLED="true", HTTP_HOST="127.0.0.1", HTTP_PORT="0",
                    HTTPS_ENABLED="false", TELEMETRY_ENABLED="false",
                    LOG4J_SHUTDOWN_HOOK_ENABLED="false")
+        command = [str(executable)]
+        if exact:
+            command.append("-XX:MissingRegistrationReportingMode=Exit")
         with subprocess.Popen(
-            [str(executable)], cwd=scratch, env=env, stdout=stream, stderr=subprocess.STDOUT,
+            command, cwd=scratch, env=env, stdout=stream, stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
         ) as process:
             try:
@@ -97,6 +100,11 @@ def run_rest(executable, evidence):
                     body = response.read().decode("utf-8")
                     require(response.status == 200 and body == "Hello, World!",
                             f"Unexpected REST response {response.status} {body!r}. See {log}")
+                    if exact:
+                        connection.request("GET", "/nonexistent-native-example")
+                        missing = connection.getresponse()
+                        missing.read()
+                        require(missing.status == 404, f"Unexpected missing-route response. See {log}")
                 finally:
                     connection.close()
             finally:
@@ -116,10 +124,10 @@ def run_rest(executable, evidence):
     with socket.socket() as probe:
         probe.settimeout(1)
         require(probe.connect_ex(("127.0.0.1", port)) != 0, f"REST port {port} is still reachable")
-    return {"command": [str(executable)], "environment": env,
+    return {"command": command, "environment": env,
             "actual_http_port": port, "request": "GET /hello/World", "http_status": response.status,
             "body": body, "signal": "SIGTERM", "exit": exit_code, "shutdown_completed": True,
-            "listener_closed": True, "log": log.name}
+            "listener_closed": True, "log": log.name, **({"missing_route_status": missing.status} if exact else {})}
 
 
 def digest(path):
@@ -143,8 +151,9 @@ def main():
     rest = (args.examples / "Rest/NativeImage" / output / "rest-native-example").resolve()
     cases = [
         ("inject-spi", inject, lambda: run_inject(inject, args.evidence)),
-        ("inject-scan", inject, lambda: run_inject(inject, args.evidence, discovery="scan")),
-        ("rest-spi", rest, lambda: run_rest(rest, args.evidence)),
+        ("inject-scan", inject, lambda: run_inject(inject, args.evidence, discovery="scan",
+                                                  explicit_property=args.shared_builder)),
+        ("rest-spi", rest, lambda: run_rest(rest, args.evidence, exact=args.shared_builder)),
     ]
     if args.scope_examples:
         scoped = (args.scope_examples / "Inject/NativeImage/target/inject-native-example").resolve()

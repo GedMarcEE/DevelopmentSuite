@@ -71,15 +71,24 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: GuicedEE/Examples
-          ref: 7ff728ff232178b1085f5876883be9c65f019d72
+          ref: cbed61e1787d4c8efc8247fdce6c58abf2e85917
           persist-credentials: false
           path: examples
+
+      - name: Check out the Vert.x HTTP metadata provider
+        if: inputs.shared_examples
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: GuicedEE/Guiced-Vert.x
+          ref: 6d041f8c8bc6def15a8a9b8e06563c6e9e2830b4
+          persist-credentials: false
+          path: vertx-provider
 
       - name: Build, probe and archive the shared HTTP and non-HTTP examples
         if: inputs.shared_examples
         env:
           JAVA_HOME: ${{ runner.temp }}/native-verification-graalvm
-        run: verification/tools/native-reference/verify.sh candidate native-evidence/shared examples shared
+        run: verification/tools/native-reference/verify.sh candidate native-evidence/shared examples shared vertx-provider
 
       - name: Upload verification evidence
         if: always()

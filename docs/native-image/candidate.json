@@ -1,0 +1,14 @@
+{
+  "development_suite": "bc2013f7dab9e2494e4901a49669deee526694fe",
+  "external_catalogs": {
+    "JWebMP/examples": {
+      "repository": "https://github.com/JWebMP/Examples.git",
+      "revision": "681620bff81d739730cc5e2fa3887c96040d55b7",
+      "registration": "https://github.com/GuicedEE/DevelopmentSuite/pull/28"
+    }
+  },
+  "initial_platform": "linux-x86_64",
+  "graalvm_jdk_feature_version": 25,
+  "maven_wrapper_version": "4.0.0-rc-7",
+  "toolchain_evidence": "https://github.com/GuicedEE/DevelopmentSuite/issues/20"
+}

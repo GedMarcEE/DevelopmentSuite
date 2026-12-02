@@ -1,0 +1,16 @@
+Run 20261130T171813Z
+Linux 7.3.5-ogc3.1.fc45.x86_64 x86_64
+f82fd66abc80896dd54c5bb91b6db8b071c0399c3bd4c271a13f4698259f9551  Inject/Basic/JLink/target/inject-basic-jlink-2.7.0-SNAPSHOT.zip
+239892148edc08b0ece81da5fd6acb2db8c723cdca7883e81419fc11bb5f3e3e  Vertx/Grpc/JLink/target/vertx-grpc-jlink-2.7.0-SNAPSHOT.zip
+
+linked release
+JAVA_VERSION="25.0.5.1"
+MODULES="java.base aopalliance com.google.common.util.concurrent.internal com.google.j2objc.annotations java.logging jdk.unsupported org.jspecify com.google.common jakarta.annotation jakarta.inject org.objectweb.asm com.google.guice io.github.classgraph.base io.github.classgraph.vfs java.management io.github.classgraph.classpath io.github.classgraph jakarta.cdi.lang.model java.datatransfer java.xml java.prefs java.desktop jakarta.el jakarta.interceptor java.security.sasl java.naming jakarta.cdi io.smallrye.common.annotation org.jctools.core io.smallrye.mutiny org.apache.logging.log4j org.slf4j io.netty.common io.netty.buffer io.netty.resolver io.netty.transport io.netty.codec io.netty.tcnative.classes.openssl io.netty.transport.unix.common io.netty.handler io.netty.codec.classes.quic io.netty.codec.compression io.netty.codec.dns io.netty.codec.http io.netty.codec.http2 io.netty.codec.http3 io.netty.codec.socks io.netty.handler.proxy io.netty.resolver.dns java.compiler io.vertx.core.logging io.vertx.core org.apache.commons.lang3 java.rmi java.scripting org.apache.logging.log4j.core org.apache.logging.log4j.jul org.apache.logging.log4j.layout.template.json org.apache.logging.log4j.slf4j2.impl com.guicedee.client io.vertx.auth.common com.guicedee.vertx com.guicedee.guicedinjection com.guicedee.examples.inject.basic jdk.internal.vm.ci"
+56c8e5243eef326ef30830c6944a9d13f235427f8c2db5c626108df493876df0  linked/lib/modules
+89ddbcbbd7e6a057c4eb49ddfe9560eabe40e6296beeda1938dbaa6e345de8ca  linked/bin/example
+
+external release
+JAVA_VERSION="25.0.5.1"
+MODULES="java.base java.compiler java.datatransfer java.xml java.prefs java.desktop java.instrument java.logging java.management java.security.sasl java.naming java.rmi java.management.rmi java.net.http java.scripting java.security.jgss java.transaction.xa java.sql java.sql.rowset java.xml.crypto java.se jdk.charsets jdk.crypto.ec jdk.internal.vm.ci jdk.jfr jdk.localedata jdk.management jdk.net jdk.security.jgss jdk.unsupported jdk.zipfs"
+ba4b85dbac39bc7da7256cb373661c838a4ff02ee2aff9f09f3a5b929c98237a  external/lib/modules
+cbfe101a9106b7a04a85e40697907519b1f18038c11bf8bbdec23f3d1ac7162b  external/bin/example

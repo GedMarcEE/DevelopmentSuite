@@ -1,0 +1,90 @@
+java.base@25.0.5.1
+java.compiler@25.0.5.1
+java.datatransfer@25.0.5.1
+java.desktop@25.0.5.1
+java.instrument@25.0.5.1
+java.logging@25.0.5.1
+java.management@25.0.5.1
+java.management.rmi@25.0.5.1
+java.naming@25.0.5.1
+java.net.http@25.0.5.1
+java.prefs@25.0.5.1
+java.rmi@25.0.5.1
+java.scripting@25.0.5.1
+java.se@25.0.5.1
+java.security.jgss@25.0.5.1
+java.security.sasl@25.0.5.1
+java.sql@25.0.5.1
+java.sql.rowset@25.0.5.1
+java.transaction.xa@25.0.5.1
+java.xml@25.0.5.1
+java.xml.crypto@25.0.5.1
+jdk.charsets@25.0.5.1
+jdk.crypto.ec@25.0.5.1
+jdk.internal.vm.ci@25.0.5.1
+jdk.jfr@25.0.5.1
+jdk.localedata@25.0.5.1
+jdk.management@25.0.5.1
+jdk.net@25.0.5.1
+jdk.security.jgss@25.0.5.1
+jdk.unsupported@25.0.5.1
+jdk.zipfs@25.0.5.1
+aopalliance@2.7.0-SNAPSHOT file:modules/aopalliance-core-2.7.0-SNAPSHOT.jar
+com.google.common@33.8.0-jre file:modules/guava-33.8.0-jre.jar
+com.google.common.util.concurrent.internal@1.0.3 file:modules/failureaccess-1.0.3.jar
+com.google.gson@2.8.9 file:modules/gson-2.8.9.jar
+com.google.guice@2.7.0-SNAPSHOT file:modules/guice-2.7.0-SNAPSHOT.jar
+com.google.j2objc.annotations@3.1 file:modules/j2objc-annotations-3.1.jar open
+com.google.protobuf@4.29.3 file:modules/protobuf-java-4.29.3.jar automatic
+com.google.protobuf.util@4.29.3 file:modules/protobuf-java-util-4.29.3.jar automatic
+com.guicedee.client@2.7.0-SNAPSHOT file:modules/client-2.7.0-SNAPSHOT.jar
+com.guicedee.examples.vertx.grpc@2.7.0-SNAPSHOT file:modules/vertx-grpc-example-2.7.0-SNAPSHOT.jar
+com.guicedee.guicedinjection@2.7.0-SNAPSHOT file:modules/inject-2.7.0-SNAPSHOT.jar
+com.guicedee.vertx@2.7.0-SNAPSHOT file:modules/vertx-2.7.0-SNAPSHOT.jar
+io.github.classgraph@6.0.2 file:modules/classgraph-6.0.2.jar
+io.github.classgraph.base@6.0.2 file:modules/classgraph-base-6.0.2.jar
+io.github.classgraph.classpath@6.0.2 file:modules/classgraph-classpath-6.0.2.jar
+io.github.classgraph.vfs@6.0.2 file:modules/classgraph-vfs-6.0.2.jar
+io.netty.buffer@4.2.20.Final file:modules/netty-buffer-4.2.20.Final.jar
+io.netty.codec@4.2.20.Final file:modules/netty-codec-base-4.2.20.Final.jar
+io.netty.codec.classes.quic@4.2.20.Final file:modules/netty-codec-classes-quic-4.2.20.Final.jar
+io.netty.codec.compression@4.2.20.Final file:modules/netty-codec-compression-4.2.20.Final.jar
+io.netty.codec.dns@4.2.20.Final file:modules/netty-codec-dns-4.2.20.Final.jar
+io.netty.codec.http@4.2.20.Final file:modules/netty-codec-http-4.2.20.Final.jar
+io.netty.codec.http2@4.2.20.Final file:modules/netty-codec-http2-4.2.20.Final.jar
+io.netty.codec.http3@4.2.20.Final file:modules/netty-codec-http3-4.2.20.Final.jar
+io.netty.codec.socks@4.2.20.Final file:modules/netty-codec-socks-4.2.20.Final.jar
+io.netty.common@4.2.20.Final file:modules/netty-common-4.2.20.Final.jar
+io.netty.handler@4.2.20.Final file:modules/netty-handler-4.2.20.Final.jar
+io.netty.handler.proxy@4.2.20.Final file:modules/netty-handler-proxy-4.2.20.Final.jar
+io.netty.resolver@4.2.20.Final file:modules/netty-resolver-4.2.20.Final.jar
+io.netty.resolver.dns@4.2.20.Final file:modules/netty-resolver-dns-4.2.20.Final.jar
+io.netty.tcnative.classes.openssl@2.0.85.Final file:modules/netty-tcnative-classes-2.0.85.Final.jar
+io.netty.transport@4.2.20.Final file:modules/netty-transport-4.2.20.Final.jar
+io.netty.transport.unix.common@4.2.20.Final file:modules/netty-transport-native-unix-common-4.2.20.Final.jar
+io.smallrye.common.annotation@2.21.1 file:modules/smallrye-common-annotation-2.21.1.jar
+io.smallrye.mutiny@3.3.1 file:modules/mutiny-3.3.1.jar open
+io.vertx.auth.common@5.2.3 file:modules/vertx-auth-common-5.2.3.jar
+io.vertx.codegen.api@5.2.3 file:modules/vertx-codegen-api-5.2.3.jar
+io.vertx.core@5.2.3 file:modules/vertx-core-5.2.3.jar
+io.vertx.core.logging@5.2.3 file:modules/vertx-core-logging-5.2.3.jar
+io.vertx.grpc.client@5.2.3 file:modules/vertx-grpc-client-5.2.3.jar
+io.vertx.grpc.common@5.2.3 file:modules/vertx-grpc-common-5.2.3.jar
+io.vertx.grpc.server@5.2.3 file:modules/vertx-grpc-server-5.2.3.jar
+jakarta.annotation@3.0.0 file:modules/jakarta.annotation-api-3.0.0.jar
+jakarta.cdi@4.1.0 file:modules/jakarta.enterprise.cdi-api-4.1.0.jar
+jakarta.cdi.lang.model@4.1.0 file:modules/jakarta.enterprise.lang-model-4.1.0.jar
+jakarta.el@6.0.0 file:modules/jakarta.el-api-6.0.0.jar
+jakarta.inject@2.0.1 file:modules/jakarta.inject-api-2.0.1.jar
+jakarta.interceptor@2.2.0 file:modules/jakarta.interceptor-api-2.2.0.jar
+jsr305@3.0.2 file:modules/jsr305-3.0.2.jar automatic
+org.apache.commons.lang3@3.22.0 file:modules/commons-lang3-3.22.0.jar
+org.apache.logging.log4j@2.26.1 file:modules/log4j-api-2.26.1.jar
+org.apache.logging.log4j.core@2.26.1 file:modules/log4j-core-2.26.1.jar
+org.apache.logging.log4j.jul@2.26.1 file:modules/log4j-jul-2.26.1.jar
+org.apache.logging.log4j.layout.template.json@2.26.1 file:modules/log4j-layout-template-json-2.26.1.jar
+org.apache.logging.log4j.slf4j2.impl@2.26.1 file:modules/log4j-slf4j2-impl-2.26.1.jar
+org.jctools.core@4.0.7 file:modules/jctools-core-4.0.7.jar
+org.jspecify@1.0.1 file:modules/jspecify-1.0.1.jar
+org.objectweb.asm@9.11.1 file:modules/asm-9.11.1.jar open
+org.slf4j@2.0.20 file:modules/slf4j-api-2.0.20.jar

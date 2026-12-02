@@ -1,0 +1,27 @@
++ GRPC_EXAMPLE_HOST=127.0.0.1 GRPC_EXAMPLE_PORT=55315 timeout 30s <extracted-external-image>/bin/example
+[2026-11-30 19:18:16.683] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🚀 Starting up Guice Context and initializing dependency injection framework
+[2026-11-30 19:18:16.686] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - ✅ Guice configuration completed in 1ms with 1 configurators applied
+[2026-11-30 19:18:16.690] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🚀 Initializing ClassGraph scanner for dependency discovery
+[2026-11-30 19:18:16.766] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - ✅ Classpath scan completed successfully in 72ms
+[2026-11-30 19:18:16.768] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🚀 Initializing pre-startup services
+[2026-11-30 19:18:16.916] [c.g.v.g.GrpcPreStartup                  ] [-application-startup] [INFO ] - 📡 Discovered 1 gRPC configuration(s) via @GrpcOptions annotations
+[2026-11-30 19:18:16.916] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🎉 Pre-startup initialization completed in 148ms - Success: 3, Failed: 0
+[2026-11-30 19:18:16.921] [c.g.g.GuiceContext                      ] [-application-startup] [INFO ] - 🔧 Creating Guice injector with 5 modules
+[2026-11-30 19:18:16.950] [c.g.v.g.GrpcModule                      ] [-application-startup] [INFO ] - 📡 Configuring gRPC module 'example-grpc' — 127.0.0.1:55315
+[2026-11-30 19:18:16.955] [c.g.v.g.GrpcModule                      ] [-application-startup] [INFO ] -   ↳ gRPC services registered from: GrpcExample
+[2026-11-30 19:18:17.011] [c.g.v.g.GrpcModule                      ] [x-eventloop-thread-0] [INFO ] - ✅ gRPC server 'example-grpc' listening on 127.0.0.1:55315
+[2026-11-30 19:18:17.048] [c.g.v.g.GrpcModule                      ] [-application-startup] [INFO ] - ✅ gRPC server & client bound as @Named("example-grpc") [default]
+[2026-11-30 19:18:17.049] [c.g.v.g.GrpcModule                      ] [-application-startup] [INFO ] - 📡 Configuring gRPC module 'annotated-grpc' — 127.0.0.1:0
+[2026-11-30 19:18:17.049] [c.g.v.g.GrpcModule                      ] [-application-startup] [INFO ] -   ↳ gRPC services registered from: GrpcExample
+[2026-11-30 19:18:17.050] [c.g.v.g.GrpcModule                      ] [x-eventloop-thread-0] [INFO ] - ✅ gRPC server 'annotated-grpc' listening on 127.0.0.1:40199
+[2026-11-30 19:18:17.052] [c.g.v.g.GrpcModule                      ] [-application-startup] [INFO ] - ✅ gRPC server & client bound as @Named("annotated-grpc")
+[2026-11-30 19:18:17.125] [c.g.v.s.VerticleBuilder                 ] [-application-startup] [INFO ] - Deploying Global Verticle:  - global-worker-pool
+[2026-11-30 19:18:17.135] [c.g.g.GuiceContext                      ] [x-eventloop-thread-0] [INFO ] - 🎉 Post-startup initialization setup completed in 23ms
+[2026-11-30 19:18:17.136] [c.g.g.GuiceContext                      ] [x-eventloop-thread-0] [INFO ] - 🎉 Dependency injection system initialized successfully in 454ms - All services loaded and ready
+Hello, World!
+[2026-11-30 19:18:17.307] [c.g.g.GuiceContext                      ] [main                ] [INFO ] - 🛑 Starting Guice Context shutdown and resource cleanup
+[2026-11-30 19:18:17.307] [c.g.g.JobService                        ] [main                ] [INFO ] - Destroying all running jobs...
+[2026-11-30 19:18:17.308] [c.g.g.JobService                        ] [main                ] [INFO ] - All jobs destroyed
+[2026-11-30 19:18:17.345] [c.g.v.a.VertxAuthPreDestroy             ] [main                ] [INFO ] - Cleaning up Vert.x auth state
+[2026-11-30 19:18:17.345] [c.g.g.GuiceContext                      ] [main                ] [INFO ] - 📊 Pre-destroy services execution completed - Success: 3, Failed: 0
+[2026-11-30 19:18:17.345] [c.g.g.GuiceContext                      ] [main                ] [INFO ] - 🎉 Guice Context shutdown completed in 38ms

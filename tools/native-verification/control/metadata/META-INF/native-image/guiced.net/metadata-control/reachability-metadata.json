@@ -1,0 +1,10 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.client.utils.Pair",
+      "methods": [
+        {"name": "getKey", "parameterTypes": []}
+      ]
+    }
+  ]
+}

@@ -498,3 +498,7 @@
 	path = ActivityMaster/native-image
 	url = https://github.com/Activity-Master/ActivityMasterNative.git
 	branch = main
+[submodule "JWebMP/examples"]
+	path = JWebMP/examples
+	url = https://github.com/JWebMP/Examples.git
+	branch = master

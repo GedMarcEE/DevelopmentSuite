@@ -1,0 +1,70 @@
+name: Native executable verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/native-verification.yml'
+      - '.mvn/wrapper/maven-wrapper.properties'
+      - 'tools/native-toolchain/**'
+      - 'tools/native-verification/**'
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out verification tools
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          path: verification
+
+      - name: Read candidate revision
+        id: candidate
+        run: |
+          revision=$(cat verification/tools/native-toolchain/candidate.txt)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Check out candidate and pinned submodules
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ steps.candidate.outputs.revision }}
+          submodules: recursive
+          token: ${{ secrets.BUILD_TOKEN || github.token }}
+          persist-credentials: false
+          path: candidate
+
+      - name: Ensure zlib development headers are installed
+        run: |
+          if [[ $(dpkg-query -W -f='${db:Status-Status}' zlib1g-dev 2>/dev/null) != installed ]]; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends zlib1g-dev
+          fi
+
+      - name: Build candidate input in an empty Maven repository
+        run: verification/tools/native-toolchain/verify.sh candidate native-evidence/input --export-client
+
+      - name: Run positive and induced-failure controls
+        env:
+          CANDIDATE_REVISION: ${{ steps.candidate.outputs.revision }}
+        run: |
+          graalvm="$RUNNER_TEMP/native-verification-graalvm"
+          verification/tools/native-toolchain/install-graal.sh "$graalvm"
+          verification/tools/native-verification/control/check-controls.sh \
+            native-evidence/input/guiced-client.jar "$CANDIDATE_REVISION" "$graalvm" native-evidence/controls
+          verification/tools/native-verification/control/check-metadata.sh \
+            native-evidence/input/guiced-client.jar "$CANDIDATE_REVISION" "$graalvm" native-evidence/metadata
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: native-evidence/
+          if-no-files-found: warn

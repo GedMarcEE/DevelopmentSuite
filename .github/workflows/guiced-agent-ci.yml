@@ -1,0 +1,62 @@
+name: Guiced agent CI
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('Guiced agent CI PR #{0} head {1} base {2}', github.event.pull_request.number, github.event.pull_request.head.sha, github.event.pull_request.base.sha) || format('Guiced agent CI {0}', github.sha) }}
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    name: Validate Guiced agent policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      fixture_changes: ${{ steps.changes.outputs.fixtures }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify pickup and merge policy
+        run: python3 -B -m unittest discover -s .github/ci -p 'test_agent_*.py'
+      - name: Verify Native Image metadata inventory
+        run: python3 -B -m unittest discover -s tools/native-verification -p 'test_*.py'
+      - name: Select Docker fixture checks
+        if: github.event_name == 'pull_request'
+        id: changes
+        run: |
+          changes=$(git diff --name-only HEAD^1 HEAD -- tools/native-fixtures .github/workflows/native-fixtures.yml)
+          if [[ -n "$changes" ]]; then
+            echo 'fixtures=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  fixtures:
+    needs: policy
+    if: needs.policy.outputs.fixture_changes == 'true'
+    uses: ./.github/workflows/native-fixtures.yml
+
+  workflow-checks:
+    name: Guiced agent workflow checks
+    needs: [policy, fixtures]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require passing applicable checks
+        env:
+          POLICY_RESULT: ${{ needs.policy.result }}
+          FIXTURES_REQUIRED: ${{ needs.policy.outputs.fixture_changes }}
+          FIXTURES_RESULT: ${{ needs.fixtures.result }}
+        run: |
+          test "$POLICY_RESULT" = success
+          if [[ "$FIXTURES_REQUIRED" == true ]]; then
+            test "$FIXTURES_RESULT" = success
+          else
+            test "$FIXTURES_RESULT" = skipped
+          fi

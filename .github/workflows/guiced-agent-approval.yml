@@ -1,0 +1,22 @@
+name: Guiced agent approval
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  approved:
+    if: >-
+      github.repository == 'GuicedEE/DevelopmentSuite' &&
+      github.event.review.user.id == 5367513 &&
+      github.event.review.state == 'approved' &&
+      github.event.review.commit_id == github.event.pull_request.head.sha &&
+      github.event.pull_request.base.ref == 'master' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'guiced-agent-automation[bot]'
+    runs-on: ubuntu-slim
+    timeout-minutes: 2
+    steps:
+      - name: Record the approval event
+        run: echo "GedMarc approved the current Guiced agent revision."

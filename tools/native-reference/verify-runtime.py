@@ -44,8 +44,11 @@ def run_inject(executable, evidence, discovery="spi", scoped=False):
     log = evidence / f"{name}.log"
     with tempfile.TemporaryDirectory(prefix=f"{name}-") as scratch, log.open("w") as stream:
         env = runtime_environment(scratch, discovery)
+        command = [str(executable)]
+        if discovery == "scan":
+            command.append("-DGUICEDEE_DISCOVERY_MODE=scan")
         result = subprocess.run(
-            [str(executable)], cwd=scratch, env=env, stdout=stream, stderr=subprocess.STDOUT,
+            command, cwd=scratch, env=env, stdout=stream, stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL, timeout=30, check=False,
         )
     output = log.read_text(encoding="utf-8")
@@ -58,7 +61,7 @@ def run_inject(executable, evidence, discovery="spi", scoped=False):
         if scoped:
             require(SINGLETON in output, f"Expected singleton identity assertion. See {log}")
     require(SHUTDOWN in output and CLEANUP.search(output), f"Expected completed Guice shutdown. See {log}")
-    return {"command": [str(executable)], "environment": env, "exit": result.returncode,
+    return {"command": command, "environment": env, "exit": result.returncode,
             "shutdown_completed": True, "log": log.name}
 
 
@@ -132,10 +135,12 @@ def main():
     parser.add_argument("examples", type=Path)
     parser.add_argument("evidence", type=Path)
     parser.add_argument("--scope-examples", type=Path)
+    parser.add_argument("--shared-builder", action="store_true", help="use target/native-image outputs")
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)
-    inject = (args.examples / "Inject/NativeImage/target/inject-native-example").resolve()
-    rest = (args.examples / "Rest/NativeImage/target/rest-native-example").resolve()
+    output = Path("target/native-image" if args.shared_builder else "target")
+    inject = (args.examples / "Inject/NativeImage" / output / "inject-native-example").resolve()
+    rest = (args.examples / "Rest/NativeImage" / output / "rest-native-example").resolve()
     cases = [
         ("inject-spi", inject, lambda: run_inject(inject, args.evidence)),
         ("inject-scan", inject, lambda: run_inject(inject, args.evidence, discovery="scan")),

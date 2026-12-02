@@ -11,6 +11,12 @@ if [[ -n ${3:-} ]]; then
     scope_examples=$(cd "$3" && pwd)
 fi
 examples="$candidate/GuicedEE/examples"
+mode=${4:-reference}
+case "$mode" in
+    reference) ;;
+    shared) [[ -n $scope_examples ]] || { echo "Shared verification needs an Examples checkout." >&2; exit 1; } ;;
+    *) echo "Unknown verification mode: $mode" >&2; exit 1 ;;
+esac
 
 expected_candidate=$(<"$suite_tools/tools/native-toolchain/candidate.txt")
 expected_examples=$(git -C "$candidate" rev-parse HEAD:GuicedEE/examples)
@@ -102,6 +108,36 @@ log_run jvm-regression.log "${maven[@]}" "-P$profiles" -pl GuicedEE/services/Goo
 for suite in JvmCompatibilityTest AheadOfTimeEnhancerTest LocalScopeTest; do
     grep -Eq "Tests run: [1-9][0-9]*, Failures: 0, Errors: 0, Skipped: 0, .*\.${suite}$" "$evidence/jvm-regression.log"
 done
+
+if [[ $mode == shared ]]; then
+    mkdir "$scratch/bin"
+    export PREFLIGHT_MVNW="$suite_tools/mvnw"
+    export PREFLIGHT_SETTINGS="$suite_tools/tools/native-toolchain/central-settings.xml"
+    export PREFLIGHT_REPO="$scratch/repository"
+    cat > "$scratch/bin/mvn" <<'WRAPPER'
+#!/bin/sh
+exec "$PREFLIGHT_MVNW" -s "$PREFLIGHT_SETTINGS" -is "$PREFLIGHT_SETTINGS" "-Dmaven.repo.local=$PREFLIGHT_REPO" "$@"
+WRAPPER
+    chmod +x "$scratch/bin/mvn"
+    export PATH="$scratch/bin:$PATH"
+    cd "$scope_examples"
+    log_run inventory.log python3 -B tools/native-image/check-inventory.py
+    for family in Inject Rest; do
+        target="$family/NativeImage"
+        mkdir "$evidence/$family"
+        opts=(--native-option=--verbose)
+        if [[ $family == Inject ]]; then
+            opts+=(--native-option=--exact-reachability-metadata=com.guicedee.examples)
+        fi
+        log_run "$family/build.log" python3 -B tools/native-image/build.py "$target" \
+            --inputs-file "$evidence/$family/inputs.json" "${opts[@]}"
+        tar -C "$target/target/native-image" -czf "$evidence/$family/linux-x86_64.tar.gz" .
+        (cd "$evidence/$family" && sha256sum linux-x86_64.tar.gz > sha256.txt)
+    done
+    log_run runtime.log python3 -B "$tools_dir/verify-runtime.py" "$scope_examples" "$evidence" --shared-builder
+    cat "$evidence/runtime.log"
+    exit 0
+fi
 
 cd "$examples"
 log_run reference-build.log "${maven[@]}" "${build[@]}" -Pnative -pl Inject/NativeImage,Rest/NativeImage -am clean package

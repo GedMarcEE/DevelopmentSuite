@@ -62,6 +62,7 @@
         <profile>
             <id>guicedee</id>
             <subprojects>
+                <subproject>GuicedEE/native-image</subproject>
                 <subproject>GuicedEE/client</subproject>
                 <subproject>GuicedEE/inject</subproject>
                 <subproject>GuicedEE/representations/json</subproject>

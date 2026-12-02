@@ -1,0 +1,174 @@
+{
+  "toolchain": {
+    "graalvm": "GraalVM CE 25.6.5.1+2.1 (JDK 25.0.5.1+2)",
+    "maven": "4.0.0-rc-7",
+    "platform": "Linux x86-64"
+  },
+  "frozen_framework": "bc2013f7dab9e2494e4901a49669deee526694fe",
+  "shared_builder": "cbed61e1787d4c8efc8247fdce6c58abf2e85917",
+  "vertx_provider": "6d041f8c8bc6def15a8a9b8e06563c6e9e2830b4",
+  "workloads": {
+    "Rest/NativeImage": {
+      "launcher": "com.guicedee.examples.nativeimage.rest/com.guicedee.examples.nativeimage.rest.RestExample",
+      "executable_sha256": "70d521f0918ea743e79e4391c8be4d4508994fca660f5b4cab5c1d45fe169c53",
+      "resolved_jars": 76,
+      "greeting": "Hello, World!",
+      "status": 200,
+      "missing_route": 404,
+      "listener_closed": true,
+      "origin": [
+        "vertx-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee/vertx/reachability-metadata.json"
+      ],
+      "component_tests": 83,
+      "negative": "HTTPConnectionPool(host='127.0.0.1', port=40251): Read timed out. (read timeout=8)",
+      "exact_packages": "com.guicedee.examples",
+      "runtime_option": "-XX:MissingRegistrationReportingMode=Exit"
+    },
+    "Representations/Formats": {
+      "launcher": "com.guicedee.examples.representations/com.guicedee.examples.representations.RepresentationsExample",
+      "executable_sha256": "7db1615a12e8088b4e1be4ef123f33ac765577c3a17436e295c484b10b5ef4d8",
+      "resolved_jars": 70,
+      "json": {
+        "email": "alice@example.com",
+        "name": "Alice"
+      },
+      "trace": [
+        {
+          "type": "com.guicedee.examples.representations.RepresentationsExample$Contact",
+          "fields": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "name"
+            }
+          ],
+          "methods": [
+            {
+              "name": "<init>",
+              "parameterTypes": []
+            }
+          ]
+        }
+      ],
+      "applied": [
+        "representations-example-2.7.0-SNAPSHOT.jar!/META-INF/native-image/guiced.net.examples/representations-example/reachability-metadata.json"
+      ]
+    },
+    "Persistence/Basic (frozen base and scanner fix)": {
+      "orm": "7.4.15.Final",
+      "services": "fd8da259b4c220c81d8604a7859a5766a79e495a",
+      "database": {
+        "sha256": "5baeb198a9f7b3171fb1ca9cc705be2397c16aa8fc1184b5be4e5192308fad2b",
+        "image": "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+        "fixture_id": "defba7a6080c",
+        "started": "2026-12-02T21:17:49.710377+00:00",
+        "port": 33015,
+        "shutdown_exit": 143,
+        "query": "select name, email from users order by id",
+        "row": "John Doe|john@example.com",
+        "cleanup": true
+      },
+      "launcher": "com.guicedee.examples.persistence.basic/com.guicedee.examples.persistence.basic.PersistenceExample",
+      "executable_sha256": "5baeb198a9f7b3171fb1ca9cc705be2397c16aa8fc1184b5be4e5192308fad2b",
+      "resolved_jars": 81
+    },
+    "Persistence/Basic (ORM 8)": {
+      "orm": "8.0.0.CR2",
+      "reactive": "5.1.0.CR3",
+      "examples": "cbed61e1787d4c8efc8247fdce6c58abf2e85917",
+      "suite_base": "a2f4cc637c53cb5e047dc2fe5073c6a64626e4ea",
+      "services": "da3233fe7c1540e23caaf6c7850cdc6256df6e2c",
+      "launcher": "com.guicedee.examples.persistence.basic/com.guicedee.examples.persistence.basic.PersistenceExample",
+      "executable_sha256": "0deb1d7888e6b12ff342b06d0ec81a224c2d1da888d2b963d97d0f168eef5e42",
+      "resolved_jars": 83,
+      "database": {
+        "sha256": "0deb1d7888e6b12ff342b06d0ec81a224c2d1da888d2b963d97d0f168eef5e42",
+        "image": "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+        "fixture_id": "cdad103e7059",
+        "started": "2026-12-02T21:09:50.752653+00:00",
+        "port": 33008,
+        "shutdown_exit": 143,
+        "query": "select name, email from users order by id",
+        "row": "John Doe|john@example.com",
+        "cleanup": true
+      },
+      "component_tests": 40,
+      "trace": [
+        {
+          "type": "com.guicedee.examples.persistence.basic.entities.User",
+          "fields": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "id"
+            },
+            {
+              "name": "name"
+            }
+          ]
+        },
+        {
+          "type": "java.lang.Module",
+          "methods": [
+            {
+              "name": "addReads",
+              "parameterTypes": [
+                "java.lang.Module"
+              ]
+            },
+            {
+              "name": "isExported",
+              "parameterTypes": [
+                "java.lang.String"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "org.hibernate.tool.schema.internal.SchemaManagementLogging_$logger",
+          "methods": [
+            {
+              "name": "<init>",
+              "parameterTypes": [
+                "org.jboss.logging.Logger"
+              ]
+            }
+          ]
+        }
+      ],
+      "applied": [
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/archive-scan-logger/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/bootstrap-converters/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/bootstrap-strategies/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/dialect-overrides/reflect-config.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/event-listener-arrays/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/generated-message-loggers/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/model-annotation-creators/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/model-array-types/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/session-factory-loggers/reachability-metadata.json",
+        "hibernate-core-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee.modules.services/hibernate-core/standard-event-types/reachability-metadata.json",
+        "vertx-2.7.0-SNAPSHOT.jar!/META-INF/native-image/com.guicedee/vertx/reachability-metadata.json"
+      ],
+      "class_initialization": {
+        "build_option": "-H:+PrintClassInitialization",
+        "report_sha256": "b77ee27fe2dd3fb5b00928c5725148e71a21ec87d6cc73e8e26e892ccb2a78d5",
+        "image_sha256": "40a805d61ff132b6743f46d97f43de2562f9002ae1956cb5cd8442d3bcd38537",
+        "postgres_fixture_id": "2dfe58ea4210",
+        "classes": {
+          "com.google.inject.Guice": "SIMULATED",
+          "com.guicedee.client.Environment": "RUN_TIME",
+          "com.guicedee.examples.persistence.basic.ExampleDatabaseModule": "RUN_TIME",
+          "com.guicedee.guicedinjection.GuiceContext": "RUN_TIME",
+          "com.guicedee.vertx.spi.VertXPreStartup": "SIMULATED",
+          "io.netty.util.concurrent.GlobalEventExecutor": "RUN_TIME",
+          "org.hibernate.accessor.spi.AccessorConfiguration": "RUN_TIME",
+          "org.hibernate.tool.schema.internal.SchemaManagementLogging": "RUN_TIME",
+          "tools.jackson.databind.ObjectMapper": "SIMULATED"
+        }
+      }
+    }
+  }
+}

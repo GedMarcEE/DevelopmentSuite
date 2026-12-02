@@ -2,6 +2,11 @@ name: Native executable verification
 
 on:
   workflow_dispatch:
+    inputs:
+      shared_examples:
+        description: Build and archive both shared native family preflight targets
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/native-verification.yml'
@@ -16,7 +21,7 @@ jobs:
   controls:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.shared_examples && 75 || 30 }}
     steps:
       - name: Check out verification tools
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -60,6 +65,30 @@ jobs:
             native-evidence/input/guiced-client.jar "$CANDIDATE_REVISION" "$graalvm" native-evidence/controls
           verification/tools/native-verification/control/check-metadata.sh \
             native-evidence/input/guiced-client.jar "$CANDIDATE_REVISION" "$graalvm" native-evidence/metadata
+
+      - name: Check out shared Examples builder
+        if: inputs.shared_examples
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: GuicedEE/Examples
+          ref: cbed61e1787d4c8efc8247fdce6c58abf2e85917
+          persist-credentials: false
+          path: examples
+
+      - name: Check out the Vert.x HTTP metadata provider
+        if: inputs.shared_examples
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: GuicedEE/Guiced-Vert.x
+          ref: 6d041f8c8bc6def15a8a9b8e06563c6e9e2830b4
+          persist-credentials: false
+          path: vertx-provider
+
+      - name: Build, probe and archive the shared HTTP and non-HTTP examples
+        if: inputs.shared_examples
+        env:
+          JAVA_HOME: ${{ runner.temp }}/native-verification-graalvm
+        run: verification/tools/native-reference/verify.sh candidate native-evidence/shared examples shared vertx-provider
 
       - name: Upload verification evidence
         if: always()

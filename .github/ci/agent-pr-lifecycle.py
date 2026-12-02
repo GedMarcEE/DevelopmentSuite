@@ -233,12 +233,25 @@ def pickup_allowed(app_slug):
     if not branch_gate():
         raise SystemExit("The required GitHub approval and CI rules are missing from master.")
     head = base_head()
-    query = urlencode({"event": "push", "branch": BASE, "head_sha": head, "per_page": 1})
-    runs = api(f"repos/{REPO}/actions/workflows/{CI_FILE}/runs?{query}")["workflow_runs"]
-    if not runs or not passed_ci(runs[0], head, "push"):
+    runs_path = f"repos/{REPO}/actions/workflows/{CI_FILE}/runs"
+    # GitHub's filtered runs index can lag the workflow_run completion event.
+    recent_runs = api(f"{runs_path}?per_page=30")["workflow_runs"]
+    runs = [
+        run for run in recent_runs
+        if run["event"] == "push" and run["head_branch"] == BASE and run["head_sha"] == head
+    ]
+    if not runs:
+        query = urlencode({"event": "push", "branch": BASE, "head_sha": head, "per_page": 1})
+        runs = api(f"{runs_path}?{query}")["workflow_runs"]
+    latest = max(runs, key=lambda run: run["id"], default=None)
+    if not latest or latest["head_branch"] != BASE or not passed_ci(latest, head, "push"):
+        print(f"Waiting for passing Guiced agent CI on {BASE} at {head}.")
         return False
-    return not any(eligible(pr, app_slug) for pr in api(
-        f"repos/{REPO}/pulls?state=open&base={BASE}&per_page=100", pages=True))
+    for pr in api(f"repos/{REPO}/pulls?state=open&base={BASE}&per_page=100", pages=True):
+        if eligible(pr, app_slug):
+            print(f"Waiting for agent PR #{pr['number']} to merge.")
+            return False
+    return True
 
 
 if __name__ == "__main__":
@@ -251,8 +264,6 @@ if __name__ == "__main__":
             allowed = pickup_allowed(os.environ["APP_SLUG"])
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                 output.write(f"ready={str(allowed).lower()}\n")
-            if not allowed:
-                print("Waiting for Guiced agent CI on master or for the active agent PR to merge")
         else:
             raise ValueError("Expected reconcile, handoff or pickup-gate")
     except subprocess.CalledProcessError:

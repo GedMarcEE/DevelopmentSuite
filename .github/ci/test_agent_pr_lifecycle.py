@@ -32,6 +32,20 @@ def review(login, state="APPROVED", head=HEAD, ident=1):
     return {"id": ident, "user": user, "state": state, "commit_id": head}
 
 
+def master_ci(**overrides):
+    return {
+        "id": 1,
+        "path": lifecycle.CI,
+        "status": "completed",
+        "conclusion": "success",
+        "event": "push",
+        "head_repository": {"full_name": lifecycle.REPO},
+        "head_branch": lifecycle.BASE,
+        "head_sha": BASE,
+        **overrides,
+    }
+
+
 class AgentLifecycleTest(unittest.TestCase):
     def test_eligibility_is_bound_to_the_app_and_repository(self):
         pr = pull_request()
@@ -127,6 +141,36 @@ class AgentLifecycleTest(unittest.TestCase):
                     self.assertEqual(writes[0].kwargs["body"]["sha"], HEAD)
                 else:
                     self.assertEqual(writes, [])
+
+    @patch.object(lifecycle, "branch_gate", return_value=True)
+    @patch.object(lifecycle, "base_head", return_value=BASE)
+    def test_pickup_finds_current_ci_before_the_filtered_index(self, _head, _gate):
+        unrelated = [
+            master_ci(id=2, event="pull_request"),
+            master_ci(id=3, head_branch="other"),
+            master_ci(id=4, head_sha=HEAD),
+        ]
+        with patch.object(lifecycle, "api", side_effect=[
+            {"workflow_runs": [*unrelated, master_ci()]}, [],
+        ]) as api:
+            self.assertTrue(lifecycle.pickup_allowed(APP))
+            self.assertTrue(api.call_args_list[0].args[0].endswith("/runs?per_page=30"))
+            self.assertTrue(api.call_args_list[1].kwargs["pages"])
+
+        with patch.object(lifecycle, "api", side_effect=[
+            {"workflow_runs": unrelated}, {"workflow_runs": [master_ci()]}, [pull_request()],
+        ]) as api:
+            self.assertFalse(lifecycle.pickup_allowed(APP))
+            self.assertIn(f"head_sha={BASE}", api.call_args_list[1].args[0])
+
+    @patch.object(lifecycle, "branch_gate", return_value=True)
+    @patch.object(lifecycle, "base_head", return_value=BASE)
+    def test_pickup_rejects_newer_failed_ci_for_the_same_head(self, _head, _gate):
+        with patch.object(lifecycle, "api", return_value={
+            "workflow_runs": [master_ci(), master_ci(id=2, conclusion="failure")],
+        }) as api:
+            self.assertFalse(lifecycle.pickup_allowed(APP))
+            self.assertEqual(api.call_count, 1)
 
     def test_missing_repository_rule_blocks_reconciliation(self):
         with patch.object(lifecycle, "api", return_value=[]) as api:

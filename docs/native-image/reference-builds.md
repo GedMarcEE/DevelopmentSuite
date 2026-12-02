@@ -17,6 +17,8 @@ and an empty Maven repository.
 The REST verifier uses `HTTP_PORT=0` so Vert.x allocates its own loopback port. It disables the independent
 Log4j shutdown hook for that process so Guice can log the completion of its own shutdown hook.
 
+The pinned [metadata ownership record](metadata-ownership.md) documents packaged classpath evidence, Java feature registrations and the remaining provider workload checks.
+
 ## Reproduce the run
 
 Use Linux x86-64 and set `JAVA_HOME` to GraalVM Community JDK 25.0.5.1 (GraalVM CE 25.6.5.1+2.1).
